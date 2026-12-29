@@ -1,0 +1,35 @@
+{
+  "id": "level",
+  "name": "Level RMM",
+  "profiles": ["work"],
+  "description": "Read-only Level RMM integration: list groups, devices, device details, and alerts using a Level API key.",
+  "mcpServers": [
+    {
+      "name": "Level RMM",
+      "transport": "stdio",
+      "command": "node",
+      "args": [
+        "${dir}/server.mjs"
+      ]
+    }
+  ],
+  "readOnlyTools": [
+    "level_test_connection",
+    "level_list_groups",
+    "level_list_devices",
+    "level_get_device",
+    "level_list_alerts"
+  ],
+  "keys": [
+    {
+      "name": "LEVEL_API_KEY",
+      "label": "Level API Key",
+      "hint": "Read-only API key from Level."
+    },
+    {
+      "name": "LEVEL_BASE_URL",
+      "label": "Level API Base URL (Optional)",
+      "hint": "Defaults to https://api.level.io/v2"
+    }
+  ]
+}

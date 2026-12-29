@@ -1,0 +1,111 @@
+{
+  "id": "m365-msp",
+  "name": "Microsoft 365 Multi-Tenant",
+  "profiles": ["work"],
+  "description": "Multi-tenant Microsoft 365 user, group, and license management for your assistant with strict single-tenant isolation, verification gates, dry-run mode, and Admin/Approver approval enforcement.",
+  "page": {
+    "title": "M365 Tenants",
+    "file": "page/index.html",
+    "icon": "users"
+  },
+  "mcpServers": [
+    {
+      "name": "Microsoft 365 MSP",
+      "transport": "stdio",
+      "command": "node",
+      "args": ["${dir}/server.mjs"]
+    }
+  ],
+  "readOnlyTools": [
+    "m365_tenant_list",
+    "m365_verify_tenant",
+    "m365_list_users",
+    "m365_search_users",
+    "m365_get_user",
+    "m365_list_licenses",
+    "m365_get_user_licenses",
+    "m365_list_groups",
+    "m365_list_shared_mailboxes",
+    "m365_get_group_members",
+    "m365_get_user_mfa",
+    "m365_audit_recent",
+    "m365_page_config",
+    "m365_page_consent_urls"
+  ],
+  "pageOnlyTools": [
+    "m365_page_config",
+    "m365_page_consent_urls",
+    "m365_page_tenant_add",
+    "m365_page_tenant_rename",
+    "m365_page_tenant_set_aliases",
+    "m365_page_tenant_set_primary_domain",
+    "m365_page_tenant_disable",
+    "m365_page_tenant_enable",
+    "m365_page_tenant_remove"
+  ],
+  "alwaysAskTools": [
+    "m365_tenant_add",
+    "m365_tenant_rename",
+    "m365_tenant_disable",
+    "m365_tenant_enable",
+    "m365_tenant_remove",
+    "m365_create_user",
+    "m365_disable_user",
+    "m365_archive_offboard_user",
+    "m365_convert_mailbox_to_shared",
+    "m365_assign_license",
+    "m365_remove_license",
+    "m365_add_group_member",
+    "m365_remove_group_member",
+    "m365_reset_password",
+    "m365_revoke_sessions"
+  ],
+  "keys": [
+    {
+      "name": "M365_READ_CLIENT_ID",
+      "label": "Entra Read-Only App Client ID",
+      "hint": "Application (client) ID of the multi-tenant Read-Only Entra app registration."
+    },
+    {
+      "name": "M365_READ_CLIENT_SECRET",
+      "label": "Entra Read-Only App Client Secret",
+      "hint": "Client secret value for the Read-Only Entra app registration."
+    },
+    {
+      "name": "M365_WRITE_CLIENT_ID",
+      "label": "Entra Write App Client ID",
+      "hint": "Application (client) ID of the multi-tenant Write Entra app registration (least privilege)."
+    },
+    {
+      "name": "M365_WRITE_CLIENT_SECRET",
+      "label": "Entra Write App Client Secret",
+      "hint": "Client secret value for the Write Entra app registration."
+    },
+    {
+      "name": "M365_GDAP_CLIENT_ID",
+      "label": "GDAP Partner App Client ID (Optional)",
+      "hint": "Partner-tenant Entra app Client ID for GDAP delegated access."
+    },
+    {
+      "name": "M365_GDAP_CLIENT_SECRET",
+      "label": "GDAP Partner App Client Secret (Optional)",
+      "hint": "Partner-tenant Entra app Client Secret for GDAP delegated access."
+    },
+    {
+      "name": "M365_VAULT_MASTER_KEY",
+      "label": "Vault Master Key (Optional)",
+      "hint": "64-hex-char (32-byte) AES-256-GCM key for encrypting per-tenant secrets at rest. Auto-generated if omitted."
+    },
+    {
+      "name": "M365_APPROVERS",
+      "label": "Authorized Approvers",
+      "hint": "Comma-separated approver names (default: Admin,Approver)."
+    },
+    {
+      "name": "M365_DATA_DIR",
+      "label": "Plugin Data Directory (Optional)",
+      "hint": "Directory for tenant registry, encrypted vault, and audit log (defaults to $HOME/.sysmate-m365-msp)."
+    }
+  ],
+  "skill": "skill"
+}

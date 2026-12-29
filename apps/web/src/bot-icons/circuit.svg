@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128" role="img" aria-label="Circuit AI agent bot icon">
+<title>Circuit AI agent bot icon</title>
+<style>
+.line { fill: none; stroke: var(--bot-primary, #147D87); stroke-width: 2.7; stroke-linecap: round; stroke-linejoin: round; }
+.line-thin { fill: none; stroke: var(--bot-primary, #147D87); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.soft-line { fill: var(--bot-soft, #E1F6F4); stroke: var(--bot-primary, #147D87); stroke-width: 2.7; stroke-linecap: round; stroke-linejoin: round; }
+.accent { fill: var(--bot-accent, #F5A93B); }
+.accent-line { fill: none; stroke: var(--bot-accent, #F5A93B); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.white {fill:#ffffff;}
+.orbit-line {fill:none;stroke:var(--bot-primary, #147D87);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:.72;}
+</style>
+<!-- Geometric face with logic traces and communication nodes -->
+<path d="M21 15H43L51 23V41L43 49H21L13 41V23Z" class="soft-line"/>
+<path d="M26 15V10H38V15" class="line"/>
+<path d="M32 10V6" class="line-thin"/><circle cx="32" cy="5" r="2" class="accent"/>
+<path d="M13 27H8V21M51 27H56V21M13 37H8V43M51 37H56V43" class="line-thin"/>
+<circle cx="8" cy="20" r="2.4" class="accent"/><circle cx="56" cy="20" r="2.4" class="accent"/>
+<circle cx="8" cy="44" r="2.4" class="accent"/><circle cx="56" cy="44" r="2.4" class="accent"/>
+<path d="M21 25H43" class="line-thin"/>
+<rect x="21" y="29" width="9" height="7" rx="1.8" class="accent"/>
+<rect x="34" y="29" width="9" height="7" rx="1.8" class="accent"/>
+<path d="M30 32.5H34M27 41H37" class="line-thin"/>
+<path d="M21 49L18 55H46L43 49" class="soft-line"/>
+<path d="M27 52H37" class="accent-line"/>
+</svg>

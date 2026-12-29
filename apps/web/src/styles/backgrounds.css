@@ -1,0 +1,58 @@
+/*
+ * Background washes. Appearance has a Background setting; each named wash paints a soft,
+ * theme-aware gradient over the palette's ground colour. The washes are built from tokens
+ * (accent, info, good, signal) with low alpha, so they read correctly on every light and
+ * dark palette and never overpower content: surfaces are opaque, so the wash only plays
+ * behind panels and in the page's gutters. "plain" (the default) leaves the solid colour.
+ *
+ * Loaded last, after the palette sheets, so these rules win over any base layer.
+ */
+
+html { background-color: var(--bg); }
+
+body {
+  background-color: var(--bg);
+  background-image: var(--bg-image, none);
+  background-size: var(--bg-size, cover);
+  background-position: center;
+  background-repeat: var(--bg-repeat, no-repeat);
+}
+
+/* Two soft radial pools, one high-left and one low-right, so the wash feels like light
+   falling on the ground rather than a flat tint. */
+[data-background="aurora"] {
+  --bg-image:
+    radial-gradient(1100px 720px at 12% -12%, color-mix(in srgb, var(--accent) 17%, transparent), transparent 58%),
+    radial-gradient(920px 640px at 92% 112%, color-mix(in srgb, var(--info) 14%, transparent), transparent 60%);
+}
+
+[data-background="indigo"] {
+  --bg-image:
+    radial-gradient(1100px 720px at 12% -10%, color-mix(in srgb, var(--accent) 19%, transparent), transparent 58%),
+    radial-gradient(900px 640px at 92% 112%, color-mix(in srgb, var(--info) 17%, transparent), transparent 60%);
+}
+
+[data-background="dusk"] {
+  --bg-image:
+    radial-gradient(1100px 720px at 85% -10%, color-mix(in srgb, var(--signal) 16%, transparent), transparent 58%),
+    radial-gradient(900px 640px at 8% 112%, color-mix(in srgb, var(--wait) 13%, transparent), transparent 60%);
+}
+
+[data-background="peach"] {
+  --bg-image:
+    radial-gradient(1100px 720px at 82% -8%, color-mix(in srgb, var(--signal) 15%, transparent), transparent 58%),
+    radial-gradient(900px 640px at 10% 114%, color-mix(in srgb, var(--wait) 12%, transparent), transparent 60%);
+}
+
+[data-background="mint"] {
+  --bg-image:
+    radial-gradient(1100px 720px at 15% -10%, color-mix(in srgb, var(--good) 16%, transparent), transparent 58%),
+    radial-gradient(900px 640px at 90% 112%, color-mix(in srgb, var(--info) 13%, transparent), transparent 60%);
+}
+
+/* A quiet film of speckle, strong enough to feel textured, light enough to stay clean. */
+[data-background="speckle"] {
+  --bg-image: radial-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 1.5px);
+  --bg-size: 6px 6px;
+  --bg-repeat: repeat;
+}

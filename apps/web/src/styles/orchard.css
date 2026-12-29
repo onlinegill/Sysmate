@@ -1,0 +1,201 @@
+/*
+ * Orchard: a warm dashboard. Off-white ground, white cards with big soft corners and no
+ * hairlines, a floating white sidebar, amber for "where you are" and cream for a picked row.
+ * Big bold figures carry the numbers. Loaded last; every rule is scoped to the palette, so
+ * the other themes are untouched.
+ */
+
+[data-palette="orchard"] {
+  --bg: #f5f4ef;
+  --bg-deep: #efede6;
+  --side: #ffffff;
+  --rail-bg: #1d1b16;
+  --surface: #ffffff;
+  --surface-alt: #faf8f3;
+  --surface-hover: #fff6e6;
+  --ink: #1d1b16;
+  --muted: #5f5a50;
+  --faint: #8a8478;
+  --stroke: #e9e6dc;
+  --stroke-soft: #f0eee7;
+  /* Amber text and links stay dark enough to read on white; the bright amber fills. */
+  --accent: #8f5d06;
+  --accent-strong: #744b04;
+  --accent-on: #ffffff;
+  --accent-subtle: #fff2d9;
+  --amber: #f5a524;
+  --amber-soft: #ffe3a8;
+  --good: #2f8a43;
+  --good-subtle: rgb(47 138 67 / .11);
+  --wait: #a35f00;
+  --wait-subtle: rgb(245 165 36 / .16);
+  --bad: #c2255c;
+  --bad-subtle: rgb(194 37 92 / .09);
+  --info: #1c6dd0;
+  --signal: #d9480f;
+  --signal-subtle: rgb(217 72 15 / .1);
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 20px;
+  --shadow-pop: 0 18px 40px -18px rgb(60 45 10 / .28), 0 2px 8px -3px rgb(60 45 10 / .12);
+  --shadow-lift: 0 6px 18px -10px rgb(60 45 10 / .22);
+}
+
+/* ---------- The frame: a floating sidebar beside an open ground ---------- */
+[data-palette="orchard"] body,
+[data-palette="orchard"] .app-shell { background: var(--bg); }
+[data-palette="orchard"] .topbar { background: var(--bg); border-bottom: 0; }
+
+@media (min-width: 761px) {
+  [data-palette="orchard"] .sidebar {
+    top: var(--s-4);
+    height: calc(100dvh - 2 * var(--s-4));
+    margin: var(--s-4) 0 var(--s-4) var(--s-4);
+    padding: var(--s-5) var(--s-3) var(--s-3);
+    border: 0;
+    border-radius: var(--radius-lg);
+    background: var(--side);
+    box-shadow: none;
+  }
+}
+[data-palette="orchard"] .sidebar-head { padding: 0 var(--s-2) var(--s-3); }
+[data-palette="orchard"] .brand-name { font-size: var(--text-lg); font-weight: 700; letter-spacing: -.02em; }
+[data-palette="orchard"] .brand-mark { border-radius: 50%; background: var(--amber); color: var(--ink); }
+[data-palette="orchard"] .sidebar-search-wrap {
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  padding-inline: var(--s-3);
+}
+[data-palette="orchard"] .sidebar-bottom { border-top: 0; }
+
+/* Segmented switches sit on a warm well; the picked half is a white pill. */
+[data-palette="orchard"] .surface-switch,
+[data-palette="orchard"] .profile-switch { border-radius: var(--radius-pill); background: var(--bg); padding: 3px; }
+[data-palette="orchard"] .surface-switch-tab,
+[data-palette="orchard"] .profile-switch-tab { border-radius: var(--radius-pill); }
+[data-palette="orchard"] .surface-switch-tab.active,
+[data-palette="orchard"] .profile-switch-tab.active { background: var(--surface); box-shadow: 0 1px 3px rgb(60 45 10 / .12); }
+
+/* Rows you can pick: a cream plate with an amber icon. */
+[data-palette="orchard"] .nav-item,
+[data-palette="orchard"] .sidebar-session { border-radius: var(--radius); }
+[data-palette="orchard"] .nav-item.active,
+[data-palette="orchard"] .sidebar-session.active,
+[data-palette="orchard"] .directory-row.selected,
+[data-palette="orchard"] .settings-link.active {
+  background: var(--accent-subtle);
+  color: var(--ink);
+  box-shadow: none;
+}
+[data-palette="orchard"] .nav-item.active .icon,
+[data-palette="orchard"] .settings-link.active .icon { color: var(--amber); }
+[data-palette="orchard"] .directory-row.selected { border-color: transparent; }
+[data-palette="orchard"] .directory-row:hover:not(.selected),
+[data-palette="orchard"] .sidebar-session:hover { background: var(--surface-hover); }
+
+/* Places across the top: quiet text, the current one on a cream pill. */
+[data-palette="orchard"] .placebar-item { border-radius: var(--radius-pill); }
+[data-palette="orchard"] .placebar-item:hover { background: var(--surface); color: var(--ink); }
+[data-palette="orchard"] .placebar-item.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgb(60 45 10 / .1); }
+
+/* ---------- Cards: white, borderless, generous ---------- */
+[data-palette="orchard"] :is(.surface, .settings-group, .host-column, .automation-panel, .today-panel, .composer, .chat-composer) {
+  border-color: transparent;
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+}
+[data-palette="orchard"] .today-panel { padding: var(--s-5) var(--s-6); }
+[data-palette="orchard"] .settings-group { background: var(--surface); }
+[data-palette="orchard"] .settings-row + .settings-row { border-color: var(--stroke-soft); }
+[data-palette="orchard"] .directory-list,
+[data-palette="orchard"] .directory-detail { padding: var(--s-3); }
+[data-palette="orchard"] .directory-row { border-radius: var(--radius); }
+
+/* Headings carry weight, like the cards' titles in a dashboard. */
+[data-palette="orchard"] :is(.view, .today) h1 { font-weight: 700; letter-spacing: -.025em; }
+[data-palette="orchard"] :is(.today-panel, .surface, .settings-section) :is(h2, h3) { font-weight: 650; letter-spacing: -.01em; }
+
+/* ---------- Today: the lanes become figure cards ---------- */
+[data-palette="orchard"] .today-lane {
+  padding: var(--s-5);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  gap: var(--s-3);
+}
+[data-palette="orchard"] .today-lane > header { flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: var(--s-3); padding: 0; }
+[data-palette="orchard"] .today-lane h2 { font-size: var(--text-md); letter-spacing: 0; text-transform: none; font-weight: 650; }
+[data-palette="orchard"] .lane-count {
+  font: 700 40px/1 var(--font-ui);
+  letter-spacing: -.03em;
+  color: var(--ink);
+}
+[data-palette="orchard"] .lane-mark { border-radius: 50%; }
+[data-palette="orchard"] .today-card {
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  box-shadow: none;
+}
+[data-palette="orchard"] a.today-card.card-link:hover { background: var(--accent-subtle); box-shadow: none; }
+[data-palette="orchard"] .strip-chip a { border-color: transparent; border-radius: var(--radius); }
+[data-palette="orchard"] .strip-gauge { height: 8px; background: var(--bg-deep); }
+[data-palette="orchard"] .strip-chip.strip-ok .strip-gauge i { background: linear-gradient(90deg, var(--amber-soft), var(--amber)); }
+[data-palette="orchard"] .today-date { font-family: var(--font-ui); letter-spacing: 0; text-transform: none; font-size: var(--text-sm); }
+[data-palette="orchard"] .today-head h1 { font-size: var(--text-2xl); }
+
+/* ---------- Controls ---------- */
+[data-palette="orchard"] .button-primary {
+  border-color: transparent;
+  background: var(--amber);
+  color: var(--ink);
+  font-weight: var(--w-label);
+  box-shadow: none;
+}
+[data-palette="orchard"] .button-primary:hover:not(:disabled) { background: #f09d12; filter: none; }
+[data-palette="orchard"] .button-primary .icon { color: var(--ink); }
+[data-palette="orchard"] .button-soft { border-color: var(--stroke); background: var(--surface); box-shadow: none; }
+[data-palette="orchard"] .button-soft:hover:not(:disabled) { background: var(--accent-subtle); border-color: var(--amber-soft); }
+[data-palette="orchard"] :is(.button, .icon-button, .dialog-input) { border-radius: var(--radius); }
+[data-palette="orchard"] .dialog-input { border-color: var(--stroke); }
+[data-palette="orchard"] .dialog-input:focus,
+[data-palette="orchard"] .dialog-input:focus-visible { border-color: var(--amber); box-shadow: 0 0 0 3px var(--amber-soft); }
+[data-palette="orchard"] :is(.state-chip.on, .status-badge) { background: var(--amber-soft); color: var(--ink); }
+[data-palette="orchard"] .watch-starter:hover { border-color: var(--amber); background: var(--accent-subtle); }
+[data-palette="orchard"] .composer-send:not(:disabled) { background: var(--amber); color: var(--ink); }
+
+/* Chat: the owner's words on cream, the thread on the open ground. */
+[data-palette="orchard"] .chat-message.user .chat-bubble,
+[data-palette="orchard"] .message-user .message-bubble { background: var(--accent-subtle); border-color: transparent; }
+
+/* Links read as amber-brown with an arrow feel, like the cards' "All …" links. */
+[data-palette="orchard"] .text-action,
+[data-palette="orchard"] .lane-more { color: var(--accent); }
+
+/* Room for the sidebar's two buttons on one line each. */
+@media (min-width: 761px) {
+  [data-palette="orchard"] .sidebar { padding-inline: var(--s-2); }
+}
+[data-palette="orchard"] .sidebar-action { border-radius: var(--radius); white-space: nowrap; border-color: var(--stroke); }
+[data-palette="orchard"] .topbar { box-shadow: none; }
+
+/* Bot and team cards: white tiles on the ground, lifting on hover. */
+[data-palette="orchard"] #bots-view .directory-detail > .directory-row,
+[data-palette="orchard"] #teams-view .directory-detail > .directory-row {
+  border-color: transparent;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: none;
+}
+[data-palette="orchard"] #bots-view .directory-detail > .directory-row:hover,
+[data-palette="orchard"] #teams-view .directory-detail > .directory-row:hover {
+  border-color: transparent;
+  background: var(--surface);
+  box-shadow: var(--shadow-lift);
+}
+
+/* Waiting-on-you work wears the amber fill, as the design's highlights do. */
+[data-palette="orchard"] .today-lane.tone-wait { --lane: var(--amber); --lane-on: var(--ink); }
+[data-palette="orchard"] .lane-go:hover:not(:disabled) { filter: brightness(.97); }
+/* A send button with nothing to send recedes instead of turning muddy. */
+[data-palette="orchard"] .composer-send:disabled { background: var(--bg-deep); color: var(--faint); opacity: 1; }

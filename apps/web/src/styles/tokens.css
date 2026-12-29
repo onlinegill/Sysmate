@@ -1,0 +1,497 @@
+/*
+ * Sysmate design tokens — the single source of truth for the whole app.
+ *
+ * Loaded first, so every later stylesheet reads these. Keep it that way: a colour, radius,
+ * space step or duration written as a literal in a feature stylesheet is a defect, not a
+ * shortcut. The token names below are stable; themes and palettes only restate values.
+ *
+ * The world: warm neutral paper, a deep slate-ink rail, and one clay signal reserved for
+ * "needs you". A monospace carries every machine fact (time, count, id, path, command)
+ * and only machine facts — it is Sysmate's tell, not decoration.
+ */
+
+:root {
+  /* Reading type: the platform's own UI face, so chat and settings feel native at any size. */
+  --font-ui: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* Machine type: a real mono stack, self-hosted last so the platform mono is the fallback. */
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, monospace;
+
+  /* Type scale. Six named steps, no half-pixel drift between them. */
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 26px;
+
+  /* Weight ladder. 400 body, 500 support, 600 label, 650 heading. */
+  --w-body: 400;
+  --w-support: 500;
+  --w-label: 600;
+  --w-heading: 650;
+
+  /* Spacing. 4px base, generous separation between groups. */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+
+  /* Control geometry: one height for primary controls, one for dense rows. */
+  --control: 34px;
+  --control-sm: 28px;
+  --topbar: 52px;
+  --rail: 60px;
+  --sidebar: 264px;
+  --host-column: 300px;
+  --reading: 68ch;
+
+  /* One corner language. 10px for controls and panels, 6px for chips, 14px for cards. */
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* Motion: one ease-out curve, three durations, each with a job. */
+  --ease: cubic-bezier(.22, .68, .24, 1);
+  --dur-fast: 110ms;
+  --dur: 170ms;
+  --dur-slow: 260ms;
+
+  /* Depth. Layered ambient elevation for floating panels and cards. */
+  --shadow-pop: 0 18px 44px -16px rgb(12 15 20 / .32), 0 4px 12px -4px rgb(12 15 20 / .14);
+  --shadow-lift: 0 4px 14px -6px rgb(12 15 20 / .16), 0 1px 3px -1px rgb(12 15 20 / .08);
+}
+
+/* The reading face, applied once from the token so no sheet re-declares it. */
+html { font-family: var(--font-ui); }
+
+/* ------------------------------------------------------------------ *
+ * Light and dark. `data-theme` picks the lightness; `data-palette`
+ * below restates hues. Both are set before first paint in index.html.
+ * ------------------------------------------------------------------ */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #101215;
+  --bg-deep: #0b0d10;
+  --side: #14171b;
+  --rail-bg: #0b0d10;
+  --surface: #181c21;
+  --surface-alt: #1e232a;
+  --surface-hover: #252b33;
+  --ink: #eef1f4;
+  --muted: #9aa4b0;
+  --faint: #6d7783;
+  --stroke: #2a3037;
+  --stroke-soft: #212730;
+
+  --accent: #9a84ff;
+  --accent-strong: #b4a6ff;
+  --accent-on: #14101f;
+  --accent-subtle: rgb(154 132 255 / .14);
+
+  /* State colours each do one job: good = healthy, wait = needs you, bad = failed. */
+  --good: #56d6a0;
+  --good-subtle: rgb(86 214 160 / .14);
+  --wait: #e8a33d;
+  --wait-subtle: rgb(232 163 61 / .14);
+  --bad: #ff8f9c;
+  --bad-subtle: rgb(255 143 156 / .14);
+  --info: #7ab8ff;
+
+  --terminal: #0b0d10;
+  --terminal-text: #dfe6ef;
+
+  /* The clay signal: reserved for anything waiting on a person. */
+  --signal: #d4704f;
+  --signal-subtle: rgb(212 112 79 / .15);
+
+  --shadow-pop: 0 14px 38px -14px rgb(0 0 0 / .6), 0 2px 8px -3px rgb(0 0 0 / .4);
+  --shadow-lift: 0 2px 10px -5px rgb(0 0 0 / .5);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #f7f7f5;
+  --bg-deep: #eeefec;
+  --side: #efefec;
+  --rail-bg: #20211f;
+  --surface: #ffffff;
+  --surface-alt: #f4f4f1;
+  --surface-hover: #ececea;
+  --ink: #1b1d20;
+  --muted: #5f6771;
+  --faint: #858d97;
+  --stroke: #dededb;
+  --stroke-soft: #e8e8e5;
+
+  --accent: #6552d8;
+  --accent-strong: #5645c4;
+  --accent-on: #ffffff;
+  --accent-subtle: rgb(101 82 216 / .09);
+
+  --good: #1c7a52;
+  --good-subtle: rgb(28 122 82 / .1);
+  --wait: #96601a;
+  --wait-subtle: rgb(150 96 26 / .11);
+  --bad: #b3323f;
+  --bad-subtle: rgb(179 50 63 / .09);
+  --info: #2a64b8;
+
+  --terminal: #1a1d21;
+  --terminal-text: #dfe6ef;
+
+  --signal: #b8532f;
+  --signal-subtle: rgb(184 83 47 / .1);
+}
+
+/* Rail text is always light-on-dark, in every theme and palette. */
+:root {
+  --rail-ink: #dfe2e6;
+  --rail-ink-dim: #8b9199;
+  --rail-surface: rgb(255 255 255 / .08);
+  --rail-active: rgb(255 255 255 / .14);
+}
+
+/* ------------------------------------------------------------------ *
+ * Palettes. Each restates hues only: ground, ink, stroke, accent, state.
+ * A palette must not touch radii, spacing, type or motion.
+ * ------------------------------------------------------------------ */
+
+[data-palette="graphite"] {
+  --bg: #0e0e0f;
+  --bg-deep: #08080a;
+  --side: #161719;
+  --rail-bg: #08080a;
+  --surface: #1f1f21;
+  --surface-alt: #262629;
+  --surface-hover: #2e2e32;
+  --ink: #e6e6eb;
+  --muted: #979aa2;
+  --faint: #7b7e86;
+  --stroke: #2e2e33;
+  --stroke-soft: #26262b;
+  --accent: #85bdfa;
+  --accent-strong: #a3ceff;
+  --accent-on: #0b0d10;
+  --accent-subtle: rgb(133 189 250 / .13);
+  --good: #4fd0c4;
+  --good-subtle: rgb(79 208 196 / .13);
+  --wait: #e3b45f;
+  --wait-subtle: rgb(227 180 95 / .13);
+  --bad: #f2707a;
+  --bad-subtle: rgb(242 112 122 / .13);
+  --info: #85bdfa;
+  --signal: #e08a5f;
+  --signal-subtle: rgb(224 138 95 / .14);
+}
+
+[data-palette="daylight"] {
+  --bg: #f6f6f4;
+  --bg-deep: #ececeb;
+  --side: #efefec;
+  --rail-bg: #1c2024;
+  --surface: #ffffff;
+  --surface-alt: #f3f3f0;
+  --surface-hover: #eaeae6;
+  --ink: #16171a;
+  --muted: #55595f;
+  --faint: #7e848b;
+  --stroke: #deded9;
+  --stroke-soft: #e9e9e4;
+  --accent: #1a5cc7;
+  --accent-strong: #144fae;
+  --accent-on: #ffffff;
+  --accent-subtle: rgb(26 92 199 / .08);
+  --good: #0a6170;
+  --good-subtle: rgb(10 97 112 / .1);
+  --wait: #8a5b12;
+  --wait-subtle: rgb(138 91 18 / .11);
+  --bad: #b32121;
+  --bad-subtle: rgb(179 33 33 / .09);
+  --info: #1a5cc7;
+  --signal: #b64a20;
+  --signal-subtle: rgb(182 74 32 / .1);
+}
+
+[data-palette="midnight"] {
+  --bg: #0a101d;
+  --bg-deep: #060a13;
+  --side: #0d1424;
+  --rail-bg: #060a13;
+  --surface: #131b2c;
+  --surface-alt: #1a2338;
+  --surface-hover: #223049;
+  --ink: #e9eefb;
+  --muted: #97a5c2;
+  --faint: #6b7998;
+  --stroke: #24304a;
+  --stroke-soft: #1c2740;
+  --accent: #6ea8ff;
+  --accent-strong: #8cbcff;
+  --accent-on: #060d1c;
+  --accent-subtle: rgb(110 168 255 / .14);
+  --good: #4fd6b8;
+  --good-subtle: rgb(79 214 184 / .13);
+  --wait: #e7b45c;
+  --wait-subtle: rgb(231 180 92 / .13);
+  --bad: #ff8fa3;
+  --bad-subtle: rgb(255 143 163 / .13);
+  --info: #6ea8ff;
+  --signal: #e08a5f;
+  --signal-subtle: rgb(224 138 95 / .14);
+}
+
+[data-palette="aurora"] {
+  --bg: #081310;
+  --bg-deep: #040c0a;
+  --side: #0b1a16;
+  --rail-bg: #040c0a;
+  --surface: #10231d;
+  --surface-alt: #163029;
+  --surface-hover: #1d3d34;
+  --ink: #e6f5ef;
+  --muted: #90b5a7;
+  --faint: #64897b;
+  --stroke: #1f4036;
+  --stroke-soft: #193530;
+  --accent: #34d399;
+  --accent-strong: #5ce4b3;
+  --accent-on: #04150e;
+  --accent-subtle: rgb(52 211 153 / .14);
+  --good: #34d399;
+  --good-subtle: rgb(52 211 153 / .13);
+  --wait: #e3c05f;
+  --wait-subtle: rgb(227 192 95 / .13);
+  --bad: #ff8fa3;
+  --bad-subtle: rgb(255 143 163 / .13);
+  --info: #67c8e8;
+  --signal: #e0965f;
+  --signal-subtle: rgb(224 150 95 / .14);
+}
+
+[data-palette="rose"] {
+  --bg: #fbf5f6;
+  --bg-deep: #f2e9ec;
+  --side: #f5ecef;
+  --rail-bg: #2a1c22;
+  --surface: #ffffff;
+  --surface-alt: #f8eff2;
+  --surface-hover: #f3e5e9;
+  --ink: #2e2024;
+  --muted: #6f565d;
+  --faint: #9a8087;
+  --stroke: #e8d4da;
+  --stroke-soft: #f0e2e6;
+  --accent: #b53a72;
+  --accent-strong: #9c2f62;
+  --accent-on: #ffffff;
+  --accent-subtle: rgb(181 58 114 / .09);
+  --good: #0f766e;
+  --good-subtle: rgb(15 118 110 / .1);
+  --wait: #8f5a17;
+  --wait-subtle: rgb(143 90 23 / .11);
+  --bad: #a91d43;
+  --bad-subtle: rgb(169 29 67 / .1);
+  --info: #2a64b8;
+  --signal: #b0402f;
+  --signal-subtle: rgb(176 64 47 / .1);
+}
+
+[data-palette="paper"] {
+  --bg: #f7f4ee;
+  --bg-deep: #efeade;
+  --side: #f2ede3;
+  --rail-bg: #241f18;
+  --surface: #fffdf9;
+  --surface-alt: #f3eee3;
+  --surface-hover: #ebe4d5;
+  --ink: #2b251c;
+  --muted: #6b6151;
+  --faint: #8f8471;
+  --stroke: #e2d8c5;
+  --stroke-soft: #ebe3d4;
+  --accent: #8a5a2b;
+  --accent-strong: #764c22;
+  --accent-on: #fffdf9;
+  --accent-subtle: rgb(138 90 43 / .1);
+  --good: #4f6f38;
+  --good-subtle: rgb(79 111 56 / .11);
+  --wait: #8a5b12;
+  --wait-subtle: rgb(138 91 18 / .11);
+  --bad: #a33b2e;
+  --bad-subtle: rgb(163 59 46 / .1);
+  --info: #3f6d9e;
+  --signal: #a3471f;
+  --signal-subtle: rgb(163 71 31 / .11);
+}
+
+/* Dispatch: cool and crisp, built for triage. Status colours carry the meaning, and amber,
+ * red and blue also differ in lightness so they still read apart without colour vision. */
+[data-palette="dispatch"] {
+  --bg: #eef0f4;
+  --bg-deep: #e3e7ee;
+  --side: #e8ebf1;
+  --rail-bg: #0f172a;
+  --surface: #ffffff;
+  --surface-alt: #f4f6f9;
+  --surface-hover: #e9edf3;
+  --ink: #0f172a;
+  --muted: #475569;
+  --faint: #64748b;
+  --stroke: #d5dae3;
+  --stroke-soft: #e3e7ee;
+  --accent: #1d4ed8;
+  --accent-strong: #1e40af;
+  --accent-on: #ffffff;
+  --accent-subtle: rgb(29 78 216 / .08);
+  --good: #047857;
+  --good-subtle: rgb(4 120 87 / .1);
+  --wait: #b45309;
+  --wait-subtle: rgb(245 158 11 / .16);
+  --bad: #b91c1c;
+  --bad-subtle: rgb(220 38 38 / .1);
+  --info: #1d4ed8;
+  --signal: #c2410c;
+  --signal-subtle: rgb(194 65 12 / .1);
+}
+
+/* Coast: a cool, bright seaside. Soft teal accents on a clean white ground. */
+[data-palette="coast"] {
+  --bg: #eef6f5;
+  --bg-deep: #e0eeed;
+  --side: #e7f1f0;
+  --rail-bg: #0e3436;
+  --surface: #ffffff;
+  --surface-alt: #f1f8f7;
+  --surface-hover: #e6f1f0;
+  --ink: #122b2d;
+  --muted: #4f6c6c;
+  --faint: #7f9999;
+  --stroke: #cfdfdd;
+  --stroke-soft: #e0eceb;
+  --accent: #0e7d7b;
+  --accent-strong: #0b6564;
+  --accent-on: #ffffff;
+  --accent-subtle: rgb(14 125 123 / .1);
+  --good: #0e7a5c;
+  --good-subtle: rgb(14 122 92 / .1);
+  --wait: #8a5b12;
+  --wait-subtle: rgb(138 91 18 / .11);
+  --bad: #b8324e;
+  --bad-subtle: rgb(184 50 78 / .1);
+  --info: #1c6dd0;
+  --signal: #b64a20;
+  --signal-subtle: rgb(182 74 32 / .1);
+}
+
+/* Sage: calm botanical green on a soft, just-warm ground. */
+[data-palette="sage"] {
+  --bg: #f1f4ec;
+  --bg-deep: #e5eadb;
+  --side: #eaeedf;
+  --rail-bg: #242b1d;
+  --surface: #ffffff;
+  --surface-alt: #f4f7ee;
+  --surface-hover: #eaeeda;
+  --ink: #232a1d;
+  --muted: #5a6750;
+  --faint: #87937d;
+  --stroke: #dbe2cf;
+  --stroke-soft: #e7ecdc;
+  --accent: #435f33;
+  --accent-strong: #374f29;
+  --accent-on: #ffffff;
+  --accent-subtle: rgb(67 95 51 / .1);
+  --good: #3e7a3a;
+  --good-subtle: rgb(62 122 58 / .11);
+  --wait: #8a5b12;
+  --wait-subtle: rgb(138 91 18 / .11);
+  --bad: #a33b2e;
+  --bad-subtle: rgb(163 59 46 / .1);
+  --info: #3f6d9e;
+  --signal: #a3471f;
+  --signal-subtle: rgb(163 71 31 / .11);
+}
+
+/* Lilac: soft lavender-violet on a cool light ground. */
+[data-palette="lilac"] {
+  --bg: #f3f1fb;
+  --bg-deep: #e7e3f6;
+  --side: #ece9f7;
+  --rail-bg: #23203a;
+  --surface: #ffffff;
+  --surface-alt: #f6f4fb;
+  --surface-hover: #ebe8f5;
+  --ink: #231f37;
+  --muted: #5f5a7a;
+  --faint: #8b86a6;
+  --stroke: #dad5ee;
+  --stroke-soft: #e7e3f5;
+  --accent: #6b4fc0;
+  --accent-strong: #5941a8;
+  --accent-on: #ffffff;
+  --accent-subtle: rgb(107 79 192 / .1);
+  --good: #2f7a6b;
+  --good-subtle: rgb(47 122 107 / .11);
+  --wait: #8a5b12;
+  --wait-subtle: rgb(138 91 18 / .11);
+  --bad: #b22a54;
+  --bad-subtle: rgb(178 42 84 / .1);
+  --info: #3a5fc0;
+  --signal: #b0492f;
+  --signal-subtle: rgb(176 73 47 / .11);
+}
+
+/* ------------------------------------------------------------------ *
+ * The reflexes no component repeats: browser chrome, focus, motion off.
+ * ------------------------------------------------------------------ */
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--faint) 42%, transparent) transparent;
+}
+
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--faint) 38%, transparent);
+  border: 3px solid transparent;
+  border-radius: var(--radius-pill);
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--faint) 62%, transparent);
+  background-clip: content-box;
+}
+
+/* Focus is a ring the design system owns, not the browser's default. */
+:is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-radius: var(--radius-sm);
+}
+
+/* Tabular figures everywhere a number is a measurement. */
+.num, time, .mono { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}

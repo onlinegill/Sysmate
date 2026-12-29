@@ -1,0 +1,36 @@
+{
+  "approvers": ["Admin", "Approver"],
+  "verificationMaxAgeMinutes": 60,
+  "approvalTtlMinutes": 15,
+  "auth": {
+    "readApp": {
+      "clientId": "00000000-0000-0000-0000-000000000001",
+      "clientSecretEnv": "M365_READ_CLIENT_SECRET"
+    },
+    "writeApp": {
+      "clientId": "00000000-0000-0000-0000-000000000002",
+      "clientSecretEnv": "M365_WRITE_CLIENT_SECRET"
+    },
+    "gdap": {
+      "partnerTenantId": "00000000-0000-0000-0000-000000000099",
+      "clientId": "00000000-0000-0000-0000-000000000003",
+      "clientSecretEnv": "M365_GDAP_CLIENT_SECRET"
+    }
+  },
+  "exampleTenants": [
+    {
+      "displayName": "Contoso Ltd",
+      "tenantId": "11111111-1111-1111-1111-111111111111",
+      "primaryDomain": "contoso.com",
+      "authMethod": "app_client_credentials",
+      "status": "active"
+    },
+    {
+      "displayName": "Fabrikam Inc",
+      "tenantId": "22222222-2222-2222-2222-222222222222",
+      "primaryDomain": "fabrikam.com",
+      "authMethod": "gdap_delegated",
+      "status": "active"
+    }
+  ]
+}

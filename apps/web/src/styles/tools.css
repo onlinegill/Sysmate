@@ -1,0 +1,743 @@
+/* tools — Browser, Terminal, Files. Restyled in the token world.
+   Instrument views: chrome minimal, content maximal. Mono carries paths, sizes, pids, times.
+
+   Depth follows the idiom already set in shell.css and chat.css: a panel is a sheet and takes
+   --shadow-pop with an inner hairline of light; a bar over scrolling content gets one graded step
+   below its hairline; the open tab owns an inset underline; a row that can be opened lifts on hover
+   and steps down 1px on press; a focused field glows with --accent-subtle. The dark instruments mix
+   their inner highlight from their own foreground token, exactly like chat.css .chat-code-block.
+   Every value is a token or a colour-mix of tokens. */
+
+/* ------------------------------------------------------------------ *
+ * Page head shared shape (browser titlebar joins the Home head family)
+ * ------------------------------------------------------------------ */
+
+/* The page is as tall as the window under the top bar, and the browser sheet takes all of it
+ * that the title bar leaves, so there is no empty band below the page. */
+.browser-view { padding-top: var(--s-2); display: flex; flex-direction: column; min-height: 0; }
+.browser-view > .browser-panel { flex: 1; min-height: 420px; }
+.terminal-view { padding-top: var(--s-2); }
+.files-view { padding-top: var(--s-2); }
+
+.browser-titlebar {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  margin: 0 0 var(--s-4);
+}
+.browser-titlebar h1 {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--w-heading);
+  letter-spacing: -.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+/* The hint is the head's one-line summary, in the head's own voice. */
+.browser-title-hint {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+/* ------------------------------------------------------------------ *
+ * Terminal: a dense session picker beside a dark instrument panel.
+ * ------------------------------------------------------------------ */
+
+.terminal-layout {
+  display: grid;
+  grid-template-columns: var(--sidebar) minmax(0, 1fr);
+  gap: var(--s-6);
+  align-items: stretch;
+  min-height: min(67vh, 720px);
+  margin-top: 0;
+}
+
+.session-picker { display: flex; flex-direction: column; overflow: hidden; }
+
+.picker-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-4);
+  border-bottom: 1px solid var(--stroke-soft);
+  font: var(--w-label) var(--text-2xs)/1 var(--font-mono);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+/* The head is a bar over a scrolling list: hairline plus one graded step. */
+.picker-heading {
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 3%, transparent);
+}
+
+.picker-list { overflow: auto; max-height: 680px; padding: var(--s-2); }
+
+.picker-session {
+  display: grid;
+  gap: var(--s-1);
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  padding: var(--s-2) var(--s-3);
+  transition: background var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.picker-session:hover { background: var(--surface-hover); }
+.picker-session:active { transform: translateY(1px); }
+/* The open session owns an inset bar as well as the wash, like every other list in the app. */
+.picker-session.selected { background: var(--accent-subtle); box-shadow: inset 2px 0 0 var(--accent); }
+
+.picker-session-top {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--w-label);
+}
+/* The glyph is quiet until the row is looked at, then it steps to muted. */
+.picker-session-top .icon { color: var(--faint); transition: color var(--dur-fast) var(--ease); }
+.picker-session:hover .picker-session-top .icon,
+.picker-session.selected .picker-session-top .icon { color: var(--muted); }
+/* Running / Ended is a machine fact about a live process: it reads in mono with the rest. */
+.picker-session-bottom span:last-child { color: var(--muted); }
+.picker-session-top span:nth-child(2) {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.picker-session-bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding-left: var(--s-6);
+  color: var(--faint);
+  font: var(--w-body) var(--text-2xs)/1.4 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The panel itself: one dark instrument. It sits above the page, so it takes the sheet's
+   elevation, and — like chat.css .chat-code-block — a hairline of light mixed from the
+   panel's own foreground token along its top edge. A well, not a sticker. The terminal's
+   colours themselves are untouched. */
+.terminal-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 480px;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  background: var(--terminal);
+  color: var(--terminal-text);
+  box-shadow: var(--shadow-pop), inset 0 1px 0 color-mix(in srgb, var(--terminal-text) 6%, transparent);
+}
+
+/* The toolbar is the bar laid on the instrument: hairline plus one graded step. */
+.terminal-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: var(--control);
+  padding: 0 var(--s-3);
+  border-bottom: 1px solid rgb(255 255 255 / .08);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--terminal-text) 4%, transparent);
+}
+
+.terminal-identity,
+.terminal-tools { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+
+.terminal-identity {
+  font: var(--w-label) var(--text-xs)/1.4 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+.terminal-identity > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.terminal-pill {
+  padding: 3px var(--s-2);
+  border: 1px solid rgb(255 255 255 / .14);
+  border-radius: var(--radius-pill);
+  color: rgb(255 255 255 / .55);
+  background: transparent;
+  font: var(--w-label) var(--text-2xs)/1.4 var(--font-mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.terminal-pill.running {
+  color: var(--good);
+  border-color: color-mix(in srgb, var(--good) 45%, transparent);
+  background: var(--good-subtle);
+}
+
+.tool-button {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-1) var(--s-2);
+  border: 1px solid rgb(255 255 255 / .14);
+  border-radius: var(--radius);
+  background: transparent;
+  color: rgb(255 255 255 / .72);
+  font-size: var(--text-xs);
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.tool-button:hover:not(:disabled) { background: rgb(255 255 255 / .08); color: var(--terminal-text); }
+/* A control on the instrument steps down when pressed, like every other button in the app. */
+.tool-button:active:not(:disabled) { transform: translateY(1px); }
+.tool-button:disabled { opacity: .55; cursor: default; }
+.tool-danger { color: var(--bad); }
+.tool-danger:hover:not(:disabled) { background: var(--bad-subtle); color: var(--bad); }
+
+/* The output well: light along its top edge, mixed from the panel's own foreground. */
+.terminal-body {
+  flex: 1;
+  overflow: auto;
+  min-height: 325px;
+  padding: var(--s-3) var(--s-4);
+  scrollbar-color: rgb(255 255 255 / .18) transparent;
+  scrollbar-width: thin;
+  position: relative;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--terminal-text) 6%, transparent);
+}
+.terminal-body .xterm { height: 100%; }
+
+.terminal-body:has(.terminal-live) { position: relative; padding: 0; overflow: hidden; }
+.terminal-live { min-height: 0; height: 100%; }
+
+/* The empty instrument keeps the dashed frame of home.css .empty-state, in the panel's own light. */
+.terminal-empty {
+  height: 100%;
+  min-height: 285px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: rgb(255 255 255 / .6);
+}
+.terminal-empty-icon {
+  display: flex;
+  margin-bottom: var(--s-4);
+  padding: var(--s-3);
+  border: 1px dashed color-mix(in srgb, var(--terminal-text) 16%, transparent);
+  border-radius: var(--radius);
+  color: rgb(255 255 255 / .5);
+  background: color-mix(in srgb, var(--terminal-text) 5%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--terminal-text) 6%, transparent);
+}
+.terminal-empty strong { font-size: var(--text-lg); font-weight: var(--w-heading); color: var(--terminal-text); }
+.terminal-empty p { margin: var(--s-2) 0 var(--s-4); font-size: var(--text-sm); }
+
+/* The composer is the live part of the instrument: it answers to focus like any other field. */
+.terminal-composer {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border-top: 1px solid rgb(255 255 255 / .08);
+  background: rgb(255 255 255 / .03);
+  transition: background var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+.terminal-composer:focus-within {
+  background: color-mix(in srgb, var(--terminal-text) 5%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent), 0 0 0 3px var(--accent-subtle);
+}
+
+.prompt-marker {
+  font: var(--w-label) var(--text-md)/1 var(--font-mono);
+  color: var(--accent-strong);
+}
+.terminal-composer input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  outline: 0;
+  color: var(--terminal-text);
+  font: var(--w-body) var(--text-sm)/1.5 var(--font-mono);
+}
+.terminal-composer input::placeholder { color: rgb(255 255 255 / .35); }
+
+.send-button {
+  display: grid;
+  place-items: center;
+  width: var(--control);
+  height: var(--control);
+  flex: none;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-on);
+  /* A solid object on the dark panel: a light edge inside its own top, like the send button in chat. */
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent-on) 22%, transparent);
+  transition: filter var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.send-button:hover:not(:disabled) { filter: brightness(1.1); }
+.send-button:active:not(:disabled) { transform: translateY(1px); }
+.send-button:disabled { opacity: .55; cursor: default; box-shadow: none; }
+
+/* The footer strip prints the machine facts, one step below the panel's ground. */
+.terminal-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border-top: 1px solid rgb(255 255 255 / .08);
+  color: rgb(255 255 255 / .4);
+  background: rgb(0 0 0 / .25);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--terminal-text) 6%, transparent);
+  font: var(--w-body) var(--text-2xs)/1.4 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ *
+ * Files: a hairline directory list beside the editor instrument.
+ * ------------------------------------------------------------------ */
+
+.files-layout {
+  display: grid;
+  grid-template-columns: minmax(240px, .85fr) minmax(0, 1.4fr);
+  gap: var(--s-6);
+  align-items: stretch;
+  min-height: 570px;
+}
+
+.file-browser { min-width: 0; overflow: hidden; }
+
+/* The path bar is chrome over a scrolling list: hairline plus one graded step. */
+.file-browser-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-2) var(--s-3);
+  border-bottom: 1px solid var(--stroke-soft);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 3%, transparent);
+}
+/* A row of the directory is a control: it presses down like the rest of the app. */
+.file-browser-bar .icon-button:active:not(:disabled) { transform: translateY(1px); }
+
+/* The path is a machine fact already; it reads as a field in the bar, not text on the panel. */
+.folder-path {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: 0 var(--s-2);
+  color: var(--muted);
+  font: var(--w-body) var(--text-xs)/1.5 var(--font-mono);
+}
+
+.file-list-head {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--s-3) var(--s-4) var(--s-2);
+  font: var(--w-label) var(--text-2xs)/1 var(--font-mono);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.file-list { max-height: 610px; overflow: auto; padding: 0 var(--s-2) var(--s-2); }
+
+/* A file row is a button, so it takes the row language in full: tonal hover, one step of
+   lift, a step down on press, and a ring when the keyboard reaches it. */
+.file-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  padding: var(--s-2) var(--s-3);
+  transition: background var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.file-row:hover { background: var(--surface-hover); }
+.file-row:hover:not(:disabled) { box-shadow: var(--shadow-lift); }
+.file-row:active:not(:disabled) { transform: translateY(1px); }
+/* The open file owns an inset bar as well as the wash, like the sidebar and the documents list. */
+.file-row.selected { background: var(--accent-subtle); box-shadow: inset 2px 0 0 var(--accent); }
+.file-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.file-row:disabled { opacity: .55; cursor: default; }
+
+.file-row-name {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--w-support);
+}
+.file-row-name span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* Folder and file glyphs stay quiet and step to muted when the row is looked at. */
+.file-row-name .icon { color: var(--faint); transition: color var(--dur-fast) var(--ease); }
+.file-row:hover .file-row-name .icon,
+.file-row.selected .file-row-name .icon { color: var(--muted); }
+.file-row.selected .file-row-name .icon { color: var(--accent-strong); }
+
+.file-size {
+  flex: none;
+  color: var(--faint);
+  font: var(--w-body) var(--text-2xs)/1.4 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+/* The list's own empty/loading line keeps the dashed frame of home.css .empty-state. */
+.file-list .empty-small {
+  margin: var(--s-1) var(--s-2);
+  padding: var(--s-5) var(--s-3);
+  border: 1px dashed var(--stroke);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+/* The editor sheet is the page's floating object: one elevation, one inner light edge. */
+.editor-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  box-shadow: var(--shadow-pop), inset 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+/* The bar lies over the scrolling text: hairline plus one graded step. */
+.editor-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: 48px;
+  padding: 0 var(--s-4);
+  border-bottom: 1px solid var(--stroke-soft);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 3%, transparent);
+}
+
+.editor-file-name {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  font: var(--w-label) var(--text-sm)/1.4 var(--font-mono);
+}
+.editor-file-name .icon { color: var(--faint); transition: color var(--dur-fast) var(--ease); }
+.editor-toolbar:hover .editor-file-name .icon,
+.editor-toolbar:focus-within .editor-file-name .icon { color: var(--muted); }
+.editor-file-name span { min-width: 0; flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.editor-actions { flex: none; }
+
+.editor-actions { display: flex; align-items: center; gap: var(--s-3); }
+/* The bar's housekeeping is the file's, not the page's: it arrives with the bar's look or focus. */
+.editor-actions .icon-button { opacity: 0; transition: opacity var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease); }
+.editor-toolbar:hover .editor-actions .icon-button,
+.editor-toolbar:focus-within .editor-actions .icon-button { opacity: 1; }
+.editor-actions .icon-button:active:not(:disabled) { transform: translateY(1px); }
+.editor-actions .icon-button:disabled { opacity: .55; }
+@media (hover: none) {
+  .editor-actions .icon-button { opacity: 1; }
+}
+
+.file-editor {
+  flex: 1;
+  width: 100%;
+  min-height: 420px;
+  resize: vertical;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: var(--s-4);
+  font: var(--w-body) var(--text-sm)/1.7 var(--font-mono);
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+  /* The text is a well set into the sheet: a hairline of light along its top edge. */
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 5%, transparent);
+  caret-color: var(--accent);
+}
+
+/* The footer prints the path and the mode, one step below the sheet's ground. */
+.editor-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-4);
+  border-top: 1px solid var(--stroke-soft);
+  color: var(--muted);
+  background: var(--surface-alt);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 5%, transparent);
+  font: var(--w-body) var(--text-2xs)/1.4 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.editor-empty {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  color: var(--faint);
+  font-size: var(--text-sm);
+}
+
+/* ------------------------------------------------------------------ *
+ * Browser: the viewport dominates; chrome is two hairline strips.
+ * ------------------------------------------------------------------ */
+
+/* The browser sheet is the page's floating object: one elevation, one inner light edge. */
+.browser-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 560px;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop), inset 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+/* Above the sidebar and topbar: it is the topmost layer, so it carries no outer shadow at all. */
+.browser-panel.expanded { position: fixed; inset: 0; z-index: 60; min-height: 0; border: 0; border-radius: 0; box-shadow: none; }
+
+/* The session strip sits over a scrolling page: hairline plus one graded step. */
+.browser-sessions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border-bottom: 1px solid var(--stroke-soft);
+  overflow-x: auto;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 3%, transparent);
+}
+/* The browser you are looking at takes the inset bar, like every other selection in the app. */
+.browser-sessions .button.selected { box-shadow: inset 0 -2px 0 var(--accent); }
+
+/* The chrome bar is the panel's top surface: one graded step below its own hairline. */
+.browser-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border-bottom: 1px solid var(--stroke-soft);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 3%, transparent);
+}
+
+/* The URL bar is the toolbar's one prominent control: it spans the row between the
+   navigation buttons, and the text field fills it edge to edge like a real browser. */
+.browser-address {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: 1 1 320px;
+  min-width: 0;
+  height: var(--control);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  color: var(--ink);
+  padding: 0 var(--s-2);
+  outline: 0;
+  font: var(--w-body) var(--text-sm)/1 var(--font-mono);
+  transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+/* The bar itself is never focusable, so the glow belongs to the field inside it. */
+.browser-address:focus-within {
+  border-color: var(--accent-strong);
+  box-shadow: 0 0 0 3px var(--accent-subtle), inset 0 1px 0 color-mix(in srgb, var(--ink) 5%, transparent);
+}
+.browser-address .icon { flex: none; width: 14px; height: 14px; color: var(--faint); }
+.browser-address input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  padding: 0 var(--s-1);
+  font: inherit;
+}
+/* Keep the global focus ring, but pull it inside the bar instead of floating a box inside a box. */
+.browser-address input:focus-visible { outline-offset: -2px; }
+/* The empty state holds only the bar and one button, so it never needs a second row. */
+form.browser-toolbar .browser-address { flex-basis: 160px; }
+
+.browser-toolbar .icon-button:active:not(:disabled) { transform: translateY(1px); }
+.browser-forward:disabled { opacity: .55; cursor: default; }
+
+/* The tab strip is a bar over the page it selects, so it carries the same graded step. */
+.browser-tabs {
+  display: flex;
+  gap: var(--s-1);
+  padding: var(--s-2) var(--s-2) 0;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--stroke-soft);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 3%, transparent);
+}
+
+.browser-tab {
+  display: flex;
+  align-items: center;
+  max-width: 200px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  color: var(--muted);
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+.browser-tab:hover:not(.active) { background: var(--surface-hover); color: var(--ink); }
+/* The open tab owns the inset underline, exactly like the work tabs in chat.css. */
+.browser-tab.active { background: var(--surface-alt); color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+.browser-tab button {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: var(--text-xs);
+  padding: var(--s-1) var(--s-2);
+}
+.browser-tab button:active { transform: translateY(1px); }
+/* A tab's close button belongs to the tab: it arrives on hover or keyboard focus. */
+.browser-tab button + button {
+  flex: none;
+  color: var(--faint);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.browser-tab:hover button + button,
+.browser-tab:focus-within button + button { opacity: 1; }
+.browser-tab button + button:hover { color: var(--ink); }
+.browser-tab.active button + button { opacity: 1; color: var(--muted); }
+/* A tab you cannot close keeps its title but loses the control. */
+.browser-tab button + button:disabled { opacity: 0; cursor: default; }
+.browser-tab:hover button + button:disabled,
+.browser-tab:focus-within button + button:disabled { opacity: .55; }
+@media (hover: none) {
+  .browser-tab button + button { opacity: 1; }
+}
+
+/* Only a real page is white. An empty browser follows the theme. */
+.browser-viewport {
+  position: relative;
+  flex: 1;
+  min-height: 240px;
+  overflow: hidden;
+  background: #fff;
+  outline: 0;
+  touch-action: none;
+}
+.browser-panel:not(.expanded) .browser-viewport { min-height: 240px; }
+/* An empty viewport is the dashed well every other list uses, in the panel's own ground. */
+.browser-viewport:has(> .browser-placeholder) { background: var(--bg); }
+.browser-viewport:focus-visible { box-shadow: inset 0 0 0 2px var(--accent-strong); }
+
+.browser-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  user-select: none;
+}
+
+.browser-placeholder {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+  padding: var(--s-5);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.browser-error { margin: 0; border-radius: 0; }
+
+/* The status strip prints the machine's state, one step below the sheet's ground. */
+.browser-status {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border-top: 1px solid var(--stroke-soft);
+  color: var(--faint);
+  background: var(--surface-alt);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 5%, transparent);
+  font: var(--w-body) var(--text-2xs)/1.4 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+/* The dot is a measurement of a live connection, so it is mono-family language: 7px, plus a word. */
+.browser-status .work-foot-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--good); }
+.browser-status.quiet .work-foot-dot { background: var(--faint); }
+.work-foot-dot.offline { background: var(--bad); }
+
+/* ------------------------------------------------------------------ *
+ * Phone: the instrument stacks; the panel leads.
+ * ------------------------------------------------------------------ */
+
+@media (max-width: 860px) {
+  .terminal-layout,
+  .files-layout { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); min-height: 0; }
+  .picker-list { max-height: 220px; }
+  .terminal-panel { min-height: 420px; }
+  .file-list { max-height: 320px; }
+  /* The page title is noise next to the h1 on a phone; controls keep their room. */
+  .browser-title-hint { display: none; }
+  /* Title on the left, buttons pushed right with a gap; they drop below only if they must. */
+  .browser-titlebar { gap: var(--s-2); align-items: center; flex-wrap: wrap; }
+  .browser-titlebar h1 { flex: 1 1 auto; }
+  /* The Browser page uses the full width; its head and toolbar still keep a phone margin. */
+  #browser-view { padding-left: var(--s-4); padding-right: var(--s-4); }
+}
+
+/* An add-on's page: one sandboxed frame filling the space under the top bar. */
+.addon-page { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; min-height: 0; }
+.addon-frame {
+  width: 100%; min-width: 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  border: 0; border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+/* The add-on page uses every horizontal and vertical pixel, so collapsing the
+   sidebar widens it and the frame fills the remaining height (no empty bottom). */
+.main-content:has(> .addon-page) { max-width: none; margin: 0; padding: var(--s-3) var(--s-5); display: flex; }
+.main-content:has(> .addon-page) > .addon-page { flex: 1; min-width: 0; min-height: 0; }
+@media (max-width: 640px) {
+  .addon-frame { border-radius: var(--radius); }
+}
+
+/* Pressed states carry a transform; without motion they must not jump. */
+@media (prefers-reduced-motion: reduce) {
+  .picker-session:active,
+  .file-row:active:not(:disabled),
+  .tool-button:active:not(:disabled),
+  .send-button:active:not(:disabled),
+  .file-browser-bar .icon-button:active:not(:disabled),
+  .browser-toolbar .icon-button:active:not(:disabled),
+  .editor-actions .icon-button:active:not(:disabled),
+  .browser-tab button:active { transform: none; }
+}

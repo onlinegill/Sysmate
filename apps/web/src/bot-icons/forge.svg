@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128" role="img" aria-label="Forge AI agent bot icon">
+<title>Forge AI agent bot icon</title>
+<style>
+.line { fill: none; stroke: var(--bot-primary, #6345C6); stroke-width: 2.7; stroke-linecap: round; stroke-linejoin: round; }
+.line-thin { fill: none; stroke: var(--bot-primary, #6345C6); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.soft-line { fill: var(--bot-soft, #F0EAFE); stroke: var(--bot-primary, #6345C6); stroke-width: 2.7; stroke-linecap: round; stroke-linejoin: round; }
+.accent { fill: var(--bot-accent, #B6EA53); }
+.accent-line { fill: none; stroke: var(--bot-accent, #B6EA53); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.white {fill:#ffffff;}
+.orbit-line {fill:none;stroke:var(--bot-primary, #6345C6);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:.72;}
+</style>
+<!-- Robust terminal-themed bot with code-bracket eyes -->
+<path d="M23 16V11H41V16" class="line"/>
+<path d="M28 11V7H36V11" class="line-thin"/>
+<rect x="12" y="25" width="6" height="12" rx="2.5" class="soft-line"/>
+<rect x="46" y="25" width="6" height="12" rx="2.5" class="soft-line"/>
+<rect x="17" y="16" width="30" height="32" rx="7.5" class="soft-line"/>
+<path d="M17 24H47" class="line-thin"/>
+<path d="M26 29L22 33L26 37" class="accent-line"/>
+<path d="M38 29L42 33L38 37" class="accent-line"/>
+<path d="M30 39H37" class="line-thin"/>
+<path d="M18 54C18 50 21 48 25 48H39C43 48 46 50 46 54V56H18Z" class="soft-line"/>
+<rect x="28" y="51" width="8" height="3" rx="1.5" class="accent"/>
+<path d="M52 8V14M49 11H55" class="accent-line"/>
+</svg>

@@ -1,0 +1,41 @@
+{
+  "id": "ninjaone",
+  "name": "NinjaOne RMM",
+  "profiles": ["work"],
+  "description": "Read-only NinjaOne RMM integration: list organizations, devices, alerts, and activities using OAuth2 Monitoring scope.",
+  "mcpServers": [
+    {
+      "name": "NinjaOne RMM",
+      "transport": "stdio",
+      "command": "node",
+      "args": [
+        "${dir}/server.mjs"
+      ]
+    }
+  ],
+  "readOnlyTools": [
+    "ninjaone_test_connection",
+    "ninjaone_list_organizations",
+    "ninjaone_list_devices",
+    "ninjaone_get_device",
+    "ninjaone_list_alerts",
+    "ninjaone_list_activities"
+  ],
+  "keys": [
+    {
+      "name": "NINJAONE_BASE_URL",
+      "label": "NinjaOne API Base URL",
+      "hint": "Regional origin, e.g. https://app.ninjarmm.com or https://eu.ninjarmm.com"
+    },
+    {
+      "name": "NINJAONE_CLIENT_ID",
+      "label": "NinjaOne Client ID",
+      "hint": "Machine-to-machine OAuth2 Client ID (Monitoring scope)."
+    },
+    {
+      "name": "NINJAONE_CLIENT_SECRET",
+      "label": "NinjaOne Client Secret",
+      "hint": "Machine-to-machine OAuth2 Client Secret."
+    }
+  ]
+}

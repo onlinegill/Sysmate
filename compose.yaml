@@ -1,0 +1,133 @@
+# Sysmate in one pack. Run `./install.sh`, or copy .env.example to .env, then `docker compose up -d`.
+name: ${COMPOSE_PROJECT_NAME:-sysmate}
+
+services:
+  sysmate:
+    build:
+      context: .
+      args:
+        ENGINES: ${ENGINES-@anthropic-ai/claude-code@2.1.318 @openai/codex@0.166.0}
+    image: ${SYSMATE_IMAGE:-sysmate:latest}
+    restart: unless-stopped
+    # Collects exited browser processes, and Chrome needs shared memory.
+    init: true
+    shm_size: 512m
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${SYSMATE_BIND_ADDRESS:-127.0.0.1}:${SYSMATE_HTTP_PORT:-9797}:${SYSMATE_HTTP_PORT:-9797}"
+    environment:
+      SYSMATE_DATABASE_URL: postgres://sysmate:${POSTGRES_PASSWORD:?Run ./install.sh first}@db:5432/sysmate
+      SYSMATE_PUBLIC_ORIGIN: ${SYSMATE_PUBLIC_ORIGIN:-}
+      SYSMATE_PORT: ${SYSMATE_HTTP_PORT:-9797}
+      SYSMATE_MODEL_BASE_URL: ${SYSMATE_MODEL_BASE_URL:-http://host.docker.internal:8080/v1}
+      SYSMATE_INITIAL_PASSWORD: ${SYSMATE_PASSWORD:-}
+      SYSMATE_FORCE_PASSWORD_CHANGE: ${SYSMATE_FORCE_PASSWORD_CHANGE:-1}
+      SYSMATE_OWNER_USERNAME: ${SYSMATE_OWNER_USERNAME:-admin}
+      SYSMATE_OWNER_NAME: ${SYSMATE_OWNER_NAME:-Owner}
+      SYSMATE_MEMBER_ADDONS: ${SYSMATE_MEMBER_ADDONS:-tickets,email}
+      SYSMATE_SIGNATURE_ADDON: ${SYSMATE_SIGNATURE_ADDON:-tickets}
+      SYSMATE_SIGNATURE_TOOL: ${SYSMATE_SIGNATURE_TOOL:-ticket_reply}
+      SYSMATE_SERVERS_LIST_TOOL: ${SYSMATE_SERVERS_LIST_TOOL:-}
+      SYSMATE_GOOGLE_CLIENT_ID: ${SYSMATE_GOOGLE_CLIENT_ID:-}
+      SYSMATE_GOOGLE_CLIENT_SECRET: ${SYSMATE_GOOGLE_CLIENT_SECRET:-}
+      SYSMATE_GOOGLE_REDIRECT_URI: ${SYSMATE_GOOGLE_REDIRECT_URI:-}
+      SYSMATE_BIND_ADDRESS: ${SYSMATE_BIND_ADDRESS:-127.0.0.1}
+      TZ: ${TZ:-UTC}
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    volumes:
+      - sysmate_data:/data
+      - ${SYSMATE_PROJECTS_PATH:-./projects}:/projects
+    # No Linux privileges and no way to gain any. Chrome's sandbox still works with
+    # the profile below, which only adds the user namespaces it needs.
+    cap_drop:
+      - ALL
+    # Only NET_RAW is added back, so `ping` works in the terminal; everything else stays dropped.
+    cap_add:
+      - NET_RAW
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=./deploy/chrome-seccomp.json
+      - apparmor=${SYSMATE_APPARMOR:-unconfined}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -H \"Host: 127.0.0.1:$$SYSMATE_PORT\" http://127.0.0.1:$$SYSMATE_PORT/health"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    networks:
+      - internal
+      - outside
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sysmate
+      POSTGRES_DB: sysmate
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run ./install.sh first}
+    volumes:
+      - sysmate_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sysmate -d sysmate"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    # Only Sysmate can reach the database, and no port leaves this machine.
+    networks:
+      - internal
+
+  # Optional, chosen in ./install.sh: a private HTTPS address on your tailnet. It joins as its own
+  # machine, needs no Linux privileges, opens no ports, and never uses Funnel (public access).
+  tailscale:
+    image: ${SYSMATE_TAILSCALE_IMAGE:-tailscale/tailscale:v1.104.7}
+    profiles: [tailscale]
+    restart: unless-stopped
+    hostname: ${SYSMATE_TAILSCALE_NAME:-sysmate}
+    environment:
+      TS_HOSTNAME: ${SYSMATE_TAILSCALE_NAME:-sysmate}
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
+      TS_AUTH_ONCE: "true"
+      TS_USERSPACE: "true"
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_SERVE_CONFIG: /config/serve.json
+    volumes:
+      - sysmate_tailscale:/var/lib/tailscale
+      - ./deploy/generated/tailscale:/config:ro
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - outside
+
+  # Optional, chosen in ./install.sh: HTTPS for your own domain.
+  caddy:
+    image: ${SYSMATE_CADDY_IMAGE:-caddy:2.11.9-alpine}
+    profiles: [domain]
+    restart: unless-stopped
+    ports:
+      - "${SYSMATE_HTTPS_BIND:-127.0.0.1}:80:80"
+      - "${SYSMATE_HTTPS_BIND:-127.0.0.1}:443:443"
+    volumes:
+      - ./deploy/generated/caddy:/etc/caddy:ro
+      - sysmate_caddy:/data
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    networks:
+      - outside
+
+networks:
+  internal:
+    internal: true
+  outside:
+
+volumes:
+  sysmate_data:
+  sysmate_db:
+  sysmate_tailscale:
+  sysmate_caddy:

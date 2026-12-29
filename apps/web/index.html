@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-palette="daylight">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Matches the default Daylight ground so browser chrome does not flash dark on first paint.
+         theme.ts re-reads --bg from the applied palette whenever the theme changes, so this never
+         disagrees with the page (a stale value here tints Chrome's toolbar the wrong colour). -->
+    <meta name="theme-color" content="#f6f6f4" />
+    <meta name="description" content="Sysmate Linux workspace." />
+    <title>Sysmate — Workspace</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      // Before first paint, show the saved theme so a refresh never flashes another one.
+      (function () {
+        try {
+          var theme = localStorage.getItem("sysmate.theme");
+          if (!theme) return;
+          var light = theme === "light" || theme === "daylight" || theme === "rose" || theme === "paper" || theme === "dispatch" || theme === "orchard" || theme === "coast" || theme === "sage" || theme === "lilac" || theme === "studio";
+          var root = document.documentElement;
+          root.dataset.theme = light ? "light" : "dark";
+          if (theme !== "dark" && theme !== "light") root.dataset.palette = theme;
+          var bg = localStorage.getItem("sysmate.background");
+          if (bg && bg !== "plain") root.dataset.background = bg;
+          // Chrome reads theme-color during load; a later update may not repaint the toolbar.
+          // These are each palette's --bg from tokens.css; theme.ts keeps them in step after load.
+          var chrome = { dark: "#101215", light: "#f7f7f5", graphite: "#0e0e0f", daylight: "#f6f6f4", midnight: "#0a101d", aurora: "#081310", rose: "#fbf5f6", paper: "#f7f4ee", dispatch: "#eef0f4", orchard: "#f5f4ef", coast: "#eef6f5", sage: "#f1f4ec", lilac: "#f3f1fb", studio: "#f3f1eb" }[theme];
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (chrome && meta) meta.setAttribute("content", chrome);
+        } catch (error) {
+          /* storage blocked: keep the default */
+        }
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
+</html>

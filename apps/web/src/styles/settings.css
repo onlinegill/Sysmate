@@ -1,0 +1,674 @@
+/*
+ * Settings: a two-column Operate surface — a sticky nav of pages, a column of cards.
+ *
+ * One card language for the whole page. A section is one rounded card: a quiet header
+ * (title, optional one-line hint, optional action) over hairline-separated rows. Rows are
+ * label + control pairs on one shared control column, so every field in Settings ends on
+ * the same right edge. Connectors use the same card, laid out as a grid of equal cells.
+ *
+ * Tokens only — no literal colours, radii, sizes or durations here.
+ * The shared controls (.dialog-input, .button, .state-dot, .field-*) are owned by the
+ * primitives; this sheet only places them.
+ */
+
+/* ------------------------------------------------------------------ *
+ * Two columns: nav + detail
+ * ------------------------------------------------------------------ */
+
+.settings-view {
+  display: grid;
+  grid-template-columns: 196px minmax(0, 720px);
+  justify-content: center;
+  gap: var(--s-8);
+  align-items: start;
+  margin: 0 auto;
+  padding: 0;
+}
+
+.settings-nav {
+  display: grid;
+  gap: 2px;
+  position: sticky;
+  top: var(--s-5);
+  min-width: 0;
+  padding-right: 0;
+}
+
+.settings-link {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--control);
+  padding: 0 var(--s-2);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: var(--w-support);
+  text-decoration: none;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.settings-link .icon { width: 15px; height: 15px; }
+.settings-link:hover { background: var(--surface-hover); color: var(--ink); }
+/* The chosen page carries the same inset bar as the sidebar's active place. */
+.settings-link.active {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: var(--w-label);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.settings-detail { min-width: 0; }
+
+.settings-detail h1 {
+  margin: 0 0 var(--s-2);
+  font-size: var(--text-xl);
+  font-weight: var(--w-heading);
+  letter-spacing: -.02em;
+  line-height: 1.2;
+}
+
+/* The page's one-line lead, directly under the title. */
+.settings-detail > .connector-intro,
+.connector-intro {
+  margin: 0 0 var(--s-5);
+  color: var(--muted);
+  font-size: var(--text-md);
+  line-height: 1.55;
+  max-width: 62ch;
+}
+
+/* ------------------------------------------------------------------ *
+ * Sections: one card, one header, hairline rows
+ * ------------------------------------------------------------------ */
+
+.settings-section {
+  min-width: 0;
+  margin: 0 0 var(--s-5);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.settings-section-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+  min-height: calc(var(--control) + var(--s-4));
+  padding: var(--s-2) var(--s-4);
+  border-bottom: 1px solid var(--stroke-soft);
+}
+.settings-section-head > div:first-child { flex: 1 1 auto; min-width: 0; }
+
+.settings-section h3 {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: var(--w-label);
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+.settings-section-head p {
+  margin: 2px 0 0;
+  max-width: 58ch;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+.settings-section-action { flex: none; display: flex; align-items: center; gap: var(--s-2); }
+
+/* A group is the card's body. Standalone (no section head around it) it is still a card. */
+.settings-group {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+.settings-section > .settings-group {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+/* A body that holds free content (the theme grid) instead of rows. */
+.settings-group-bare,
+.settings-section > .settings-group-bare { padding: var(--s-4); }
+
+fieldset { min-width: 0; }
+
+/* ------------------------------------------------------------------ *
+ * Rows: label + control, one control column, one hairline between
+ * ------------------------------------------------------------------ */
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-5);
+  min-width: 0;
+  min-height: calc(var(--control) + var(--s-4));
+  padding: var(--s-2) var(--s-4);
+  font-size: var(--text-sm);
+}
+
+.settings-row + .settings-row,
+.settings-row + .settings-block,
+.settings-block + .settings-block,
+.settings-block + .settings-row { border-top: 1px solid var(--stroke-soft); }
+/* A form opened inside a card closes with a hairline before the list it edits. */
+.settings-form + .settings-row,
+.settings-form + .settings-block { border-top: 1px solid var(--stroke-soft); }
+/* Add-on entries are wrapper blocks, so their rows divide at the block edge. */
+.settings-group:not(.settings-group-bare) > div + div { border-top: 1px solid var(--stroke-soft); }
+
+.settings-row > span:first-child {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.settings-row strong {
+  font-size: var(--text-sm);
+  font-weight: var(--w-label);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.settings-row small { font-size: var(--text-xs); color: var(--muted); line-height: 1.45; overflow-wrap: anywhere; }
+.settings-row small code { font: var(--text-xs)/1.5 var(--font-mono); color: var(--muted); }
+
+/* Machine facts are monospace: shortcut keys, provider commands, saved ids. */
+.settings-row kbd {
+  flex: none;
+  font: var(--text-2xs)/1 var(--font-mono);
+  color: var(--muted);
+  background: var(--surface-alt);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-sm);
+  padding: var(--s-1) var(--s-2);
+}
+
+.settings-row input[type="checkbox"]:not([role="switch"]) { width: 16px; height: 16px; accent-color: var(--accent); flex: none; }
+.settings-row input[type="checkbox"]:disabled { opacity: .5; }
+.settings-row:has(input[type="checkbox"]:not(:disabled)):hover { background: color-mix(in srgb, var(--surface-hover) 45%, transparent); }
+
+/* One control column: every select and text field in Settings ends on the same edge. */
+.settings-row select,
+.settings-row input.dialog-input {
+  width: 240px;
+  max-width: 55%;
+  flex: none;
+}
+.settings-row input[type="password"].dialog-input { font-family: var(--font-mono); }
+
+/* Inline forms: fields share the row, the action sits on the same baseline. */
+.settings-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  padding: var(--s-3) var(--s-4);
+}
+.settings-inline .dialog-input { flex: 1 1 150px; min-width: 0; }
+.settings-inline > .button { flex: none; }
+/* A nested inline group (bot chips) belongs to its row: no second gutter. */
+.settings-row .settings-inline { padding: 0; }
+
+/* Action footers and toolbars. */
+.settings-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); min-width: 0; }
+.settings-group > .settings-actions,
+.settings-section > .settings-actions { padding: var(--s-3) var(--s-4); }
+.settings-group > .settings-actions:first-child,
+.settings-section > .settings-actions:first-child { padding-top: var(--s-4); }
+.settings-actions .button { flex: none; white-space: nowrap; }
+
+/* A footer of actions closes the rows above it with the same hairline. */
+.settings-row + .settings-actions,
+.settings-block + .settings-actions { border-top: 1px solid var(--stroke-soft); }
+
+/* Controls that belong to a row stay on the row's baseline, at its right edge. */
+.settings-row > .settings-actions,
+.settings-row .settings-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 0;
+  margin: 0;
+}
+
+/* Help and errors inside a card keep the card's gutter. */
+.settings-group > .field-help,
+.settings-group > .field-error,
+.settings-section > .field-help,
+.settings-section > .field-error { margin: 0; padding: 0 var(--s-4) var(--s-3); }
+.settings-group > .field-help:only-child,
+.settings-section > .field-help:only-child { padding: var(--s-4); }
+
+/* Empty states sit quietly in the card, not as a box fighting the page. */
+.settings-group > .empty-small,
+.settings-section > .empty-small { margin: 0; padding: var(--s-4); }
+
+/* A free-content body already carries the gutter; its children must not repeat it. */
+.settings-group-bare > .field-help,
+.settings-group-bare > .field-error { margin: var(--s-3) 0 0; padding: 0; }
+.settings-group-bare > .settings-actions { padding: var(--s-3) 0 0; border-top: 0; }
+
+/* MCP rows: a failed server pairs colour with the status word the row already shows. */
+.settings-row[data-mcp="error"] small,
+.settings-row[data-mcp="off"] small { color: var(--bad); }
+
+/* Heartbeat history: a failed check pairs colour with the summary word. */
+.settings-ok { color: var(--good); }
+.settings-row[data-heartbeat="problem"] strong { color: var(--bad); }
+
+.settings-block { min-width: 0; }
+
+/* Provider rows: the label, then one field + Save pair on the control column. */
+.provider-row { padding: var(--s-2) var(--s-4); gap: var(--s-3); }
+.provider-key-form { flex: 0 1 320px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-2); min-width: 0; }
+.settings-row .provider-key-input { width: 100%; max-width: none; min-height: var(--control); }
+
+/* ------------------------------------------------------------------ *
+ * Appearance: honest palette swatches in equal cells
+ * ------------------------------------------------------------------ */
+
+.appearance-subtitle {
+  margin: var(--s-4) 0 var(--s-2);
+  font-size: var(--text-xs);
+  font-weight: var(--w-support);
+  color: var(--muted);
+}
+.settings-group-bare > div:first-child .appearance-subtitle { margin-top: 0; }
+.appearance-subtitle + .theme-grid { margin-bottom: 0; }
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: var(--s-2);
+}
+
+.theme-choice,
+.size-choice,
+.bg-choice {
+  position: relative;
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-2);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.theme-choice:hover,
+.size-choice:hover,
+.bg-choice:hover { border-color: color-mix(in srgb, var(--faint) 65%, var(--stroke)); background: var(--surface-alt); }
+.theme-choice.selected,
+.size-choice.selected,
+.bg-choice.selected { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-subtle); }
+
+/* Flat honest swatch: a rail, an accent bar and two ink bars. No bubbles, no shine. */
+.theme-preview {
+  display: grid;
+  grid-template-columns: 32% minmax(0, 1fr);
+  gap: 2px;
+  height: 52px;
+  padding: 5px;
+  overflow: hidden;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--ink);
+}
+.theme-preview-side { display: grid; align-content: start; gap: 2px; }
+.theme-preview-side i { height: 2px; border-radius: var(--radius-sm); background: var(--ink); opacity: .3; }
+.theme-preview-side i:first-child { background: var(--accent); opacity: 1; }
+.theme-preview-side i:last-child { opacity: .16; }
+
+.theme-preview-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.theme-preview-bubble { display: grid; gap: 2px; width: 76%; }
+.theme-preview-bubble i { height: 2px; border-radius: var(--radius-sm); background: var(--ink); opacity: .45; }
+.theme-preview-bubble i + i { width: 60%; }
+.theme-preview-reply { align-self: flex-end; width: 44%; height: 2px; border-radius: var(--radius-sm); background: var(--accent); }
+.theme-preview-input { display: flex; justify-content: flex-end; align-items: flex-end; margin-top: auto; }
+.theme-preview-input b { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+
+.theme-choice-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-1);
+  min-width: 0;
+  padding: 0 2px;
+  font-size: var(--text-xs);
+  font-weight: var(--w-support);
+}
+.theme-choice-name .icon { width: 12px; height: 12px; flex: none; color: var(--accent); }
+
+.size-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
+
+.size-choice {
+  height: 76px;
+  justify-items: center;
+  align-content: end;
+  gap: var(--s-1);
+}
+.size-choice > span { line-height: 1; font-weight: var(--w-label); }
+.size-choice small { font-size: var(--text-xs); color: var(--muted); }
+
+.bg-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: var(--s-2); }
+.bg-swatch { height: 44px; border: 1px solid var(--stroke); border-radius: var(--radius-sm); }
+.bg-choice input { position: absolute; opacity: 0; pointer-events: none; }
+
+/* The hidden radios keep their focus ring on the label (the global outline needs a target). */
+.theme-choice input,
+.size-choice input { position: absolute; opacity: 0; pointer-events: none; }
+.theme-choice:has(input:focus-visible),
+.size-choice:has(input:focus-visible),
+.bg-choice:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ------------------------------------------------------------------ *
+ * Connectors: the same card, laid out as a seamless grid of equal cells
+ * ------------------------------------------------------------------ */
+
+.connector-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 1px;
+  margin: 0 0 var(--s-5);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-lg);
+  background: var(--stroke-soft);
+  overflow: hidden;
+}
+
+.connector-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-1);
+  min-width: 0;
+  padding: var(--s-4);
+  background: var(--surface);
+  transition: background var(--dur-fast) var(--ease);
+}
+.connector-card:hover { background: var(--surface-alt); }
+
+.connector-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-bottom: var(--s-1);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--tint) 14%, transparent);
+  color: var(--tint);
+}
+.connector-icon .icon { width: 16px; height: 16px; }
+
+.connector-card h3 { margin: 0; font-size: var(--text-md); font-weight: var(--w-label); letter-spacing: -.01em; }
+.connector-card p { flex: 1; margin: 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.5; }
+
+.connector-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  width: 100%;
+  margin-top: var(--s-3);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--stroke-soft);
+}
+.connector-foot .button { flex: none; }
+/* Connect stays quiet: the card, not its button, is the accent moment. Same weight as a row action. */
+.settings-detail .connector-foot .button.button-primary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--stroke);
+  box-shadow: none;
+}
+.settings-detail .connector-foot .button.button-primary:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--stroke);
+  filter: none;
+}
+
+.connector-state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  overflow: hidden;
+  color: var(--faint);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.connector-state.on { color: var(--good); }
+.connector-state.on::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* The service's own identity, carried into its settings card. */
+.connector-head { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
+.connector-head .connector-icon { flex: none; width: 26px; height: 26px; margin: 0; }
+.connector-head .connector-icon .icon { width: 14px; height: 14px; }
+
+/* Connector settings open in a dialog: the dialog is the surface, so sections are plain. */
+.connector-dialog { width: min(94vw, 560px); }
+.connector-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  margin-bottom: var(--s-3);
+}
+.connector-dialog-head h2 { margin: 0; font-size: var(--text-xl); font-weight: var(--w-heading); letter-spacing: -.02em; }
+.connector-dialog .settings-section {
+  margin-bottom: var(--s-4);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+.connector-dialog .settings-section-head { padding: var(--s-2) 0; }
+.connector-dialog .settings-row { padding-inline: 0; }
+.connector-dialog .settings-group > .settings-actions,
+.connector-dialog .settings-group > .settings-inline,
+.connector-dialog .settings-group > .field-help { padding-inline: 0; }
+.connector-dialog .settings-row select,
+.connector-dialog .settings-row input.dialog-input { width: 210px; max-width: 50%; }
+
+/* ------------------------------------------------------------------ *
+ * Forms the primitives do not own (skill / MCP / user drafts)
+ * ------------------------------------------------------------------ */
+
+/* An open form is a card too: it sits above the list it belongs to. */
+.skill-form,
+.settings-group.skill-form {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+  margin: 0 0 var(--s-5);
+  padding: var(--s-4);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.skill-form .dialog-input { width: 100%; }
+.skill-form .settings-actions { padding: 0; }
+
+.settings-form { display: grid; gap: 0; min-width: 0; }
+.settings-form .settings-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 160px) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 0;
+  padding: var(--s-2) 0;
+}
+.settings-form .settings-row + .settings-row { border-top: 0; }
+.settings-form .settings-row > span:first-child { flex: none; }
+.settings-form .settings-row input.dialog-input,
+.settings-form .settings-row select { width: 100%; max-width: none; }
+.settings-group > .settings-form { padding: 0 var(--s-4) var(--s-2); }
+
+/* Grid forms keep labels, fields and the action on a tidy set of columns. */
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--s-2) var(--s-3);
+  min-width: 0;
+  padding: var(--s-3) var(--s-4);
+}
+.settings-section > .settings-grid,
+.settings-group > .settings-grid { padding: var(--s-3) var(--s-4) var(--s-4); }
+.settings-grid .dialog-input { width: 100%; max-width: none; }
+.settings-grid > .button { grid-column: 1 / -1; justify-self: end; }
+.settings-grid .notice,
+.settings-grid > p { grid-column: 1 / -1; margin: 0; }
+.profile-picks {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+.profile-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Users: identity, access picks and actions occupy three tidy columns. */
+.user-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 200px) minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--s-4);
+  padding: var(--s-3) var(--s-4);
+}
+.user-row.owner-row { grid-template-columns: minmax(0, 1fr); }
+.user-identity { display: grid; gap: 2px; min-width: 0; }
+.user-picks { display: grid; gap: var(--s-2); min-width: 0; }
+.pick-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.pick-label {
+  min-width: 64px;
+  color: var(--faint);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.user-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-2);
+}
+.user-reset {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  border-top: 1px solid var(--stroke-soft);
+  padding-top: var(--s-3);
+}
+.user-reset .dialog-input { flex: 1 1 220px; max-width: 320px; }
+.user-grid { border-top: 1px solid var(--stroke-soft); }
+
+/* Bot access: the bot's face, then its switch on the control edge. */
+.bot-access { cursor: pointer; }
+.bot-access .bot-access-id { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
+.bot-access .bot-access-id > span { display: grid; gap: 1px; min-width: 0; }
+
+/* Heartbeat checks are a machine list: mono, full width. */
+.heartbeat-checks { width: 100%; font: var(--text-xs)/1.6 var(--font-mono); }
+
+/* Change log: the moment first, in mono, then what changed. */
+.change-entry time { color: var(--faint); font: var(--w-body) var(--text-xs)/1.4 var(--font-mono); font-variant-numeric: tabular-nums; }
+.change-entry strong { overflow-wrap: anywhere; }
+.change-entry ul { margin: var(--s-1) 0 0; padding-left: 1.1em; display: grid; gap: 2px; color: var(--muted); font-size: var(--text-sm); }
+
+/* An add-on's keys sit under its row: a password box per key, never the saved value. */
+.addon-key { padding-left: var(--s-8); flex-wrap: wrap; gap: var(--s-3); }
+.addon-key .settings-actions { flex-wrap: wrap; }
+.addon-key .dialog-input { width: min(280px, 100%); }
+
+/* ------------------------------------------------------------------ *
+ * Responsive: at phone width the nav becomes a wrapping chip row, so it
+ * never clips. Cards go single column and controls take the full width.
+ * ------------------------------------------------------------------ */
+
+@media (max-width: 1000px) {
+  .theme-grid,
+  .bg-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+  .settings-view { grid-template-columns: 168px minmax(0, 720px); gap: var(--s-6); }
+}
+
+@media (max-width: 760px) {
+  .settings-view { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
+  .settings-nav {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1);
+  }
+  .settings-link { flex: none; min-height: var(--control-sm); padding: 0 var(--s-2); border: 1px solid var(--stroke); background: var(--surface); }
+  .theme-grid,
+  .bg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .connector-grid { grid-template-columns: minmax(0, 1fr); }
+  .user-row { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); }
+  .user-actions { justify-content: flex-start; }
+  .settings-form .settings-row { grid-template-columns: minmax(0, 1fr); gap: var(--s-1); }
+  .settings-grid { grid-template-columns: minmax(0, 1fr); }
+  .settings-grid > .button { justify-self: start; }
+}
+
+@media (max-width: 560px) {
+  .settings-detail > .connector-intro,
+  .connector-intro { font-size: var(--text-sm); }
+  .settings-section-head { flex-wrap: wrap; }
+  .settings-section-action { margin-left: 0; }
+  .settings-row { flex-wrap: wrap; gap: var(--s-2); }
+  .settings-row select,
+  .settings-row input.dialog-input { width: 100%; max-width: none; }
+  .settings-inline { align-items: stretch; }
+  .settings-inline .dialog-input { flex: 1 1 100%; }
+  .provider-key-form { flex-basis: 100%; }
+  .settings-row .settings-actions,
+  .settings-row > .settings-actions { flex-wrap: wrap; justify-content: flex-start; }
+  .settings-actions.provider-key-form { flex: 1 1 100%; }
+  .addon-key { padding-left: var(--s-4); }
+  .addon-key .settings-actions { width: 100%; }
+  .user-reset .dialog-input { flex: 1 1 100%; max-width: none; }
+}

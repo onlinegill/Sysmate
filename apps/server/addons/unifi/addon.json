@@ -1,0 +1,35 @@
+{
+  "id": "unifi",
+  "name": "UniFi Site Manager",
+  "profiles": ["work"],
+  "description": "Read-only UniFi Site Manager integration: list consoles/hosts, sites, devices, and ISP metrics.",
+  "mcpServers": [
+    {
+      "name": "UniFi Site Manager",
+      "transport": "stdio",
+      "command": "node",
+      "args": [
+        "${dir}/server.mjs"
+      ]
+    }
+  ],
+  "readOnlyTools": [
+    "unifi_test_connection",
+    "unifi_list_hosts",
+    "unifi_list_sites",
+    "unifi_list_devices",
+    "unifi_get_isp_metrics"
+  ],
+  "keys": [
+    {
+      "name": "UNIFI_API_KEY",
+      "label": "UniFi Site Manager API Key",
+      "hint": "Read-only API key from unifi.ui.com \u2192 Settings \u2192 API Keys."
+    },
+    {
+      "name": "UNIFI_BASE_URL",
+      "label": "UniFi API Base URL (Optional)",
+      "hint": "Defaults to https://api.ui.com"
+    }
+  ]
+}

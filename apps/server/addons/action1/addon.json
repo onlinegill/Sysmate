@@ -1,0 +1,41 @@
+{
+  "id": "action1",
+  "name": "Action1 RMM",
+  "profiles": ["work"],
+  "description": "Read-only Action1 RMM integration: list organizations, endpoints, alerts, and missing updates via OAuth2 client credentials.",
+  "mcpServers": [
+    {
+      "name": "Action1 RMM",
+      "transport": "stdio",
+      "command": "node",
+      "args": [
+        "${dir}/server.mjs"
+      ]
+    }
+  ],
+  "readOnlyTools": [
+    "action1_test_connection",
+    "action1_list_organizations",
+    "action1_list_endpoints",
+    "action1_get_endpoint",
+    "action1_list_alerts",
+    "action1_list_missing_updates"
+  ],
+  "keys": [
+    {
+      "name": "ACTION1_BASE_URL",
+      "label": "Action1 API Base URL",
+      "hint": "Regional base URL, e.g. https://app.action1.com/api/3.0 or https://app.eu.action1.com/api/3.0"
+    },
+    {
+      "name": "ACTION1_CLIENT_ID",
+      "label": "Action1 Client ID",
+      "hint": "API credential Client ID from Action1."
+    },
+    {
+      "name": "ACTION1_CLIENT_SECRET",
+      "label": "Action1 Client Secret",
+      "hint": "API credential Client Secret from Action1."
+    }
+  ]
+}

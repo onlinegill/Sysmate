@@ -1,0 +1,19 @@
+{
+  "name": "sysmate",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@11.24.0",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "bash scripts/check-no-swift.sh && pnpm -r test",
+    "dev:server": "pnpm --filter @sysmate/server dev",
+    "dev:web": "pnpm --filter @sysmate/web dev"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.64.1"
+  }
+}

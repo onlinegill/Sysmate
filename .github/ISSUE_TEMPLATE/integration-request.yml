@@ -1,0 +1,41 @@
+name: Integration request
+description: You're a vendor, or you'd like Sysmate to work with another product.
+title: "Integration: "
+labels: ["integration"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. We'll look at it and reply here if it can be done.
+        Issues are public: don't post API keys, passwords or customer data.
+  - type: input
+    id: product
+    attributes:
+      label: Product
+      description: Its name and website.
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: Who are you?
+      options: ["I'm the vendor", "I use this product", "I'd like to build it myself"]
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: What should Sysmate be able to do with it?
+      placeholder: For example, list devices, read tickets, or add a note after approval.
+    validations:
+      required: true
+  - type: input
+    id: docs
+    attributes:
+      label: API documentation or MCP server
+      description: A public link, if there is one.
+  - type: dropdown
+    id: access
+    attributes:
+      label: Can you offer a test account?
+      options: ["Yes", "No", "Not sure"]

@@ -1,0 +1,545 @@
+/* bots — Bots/Teams directory, detail, editor, pickers, folder dialog.
+   Token world. Rows, not cards. The seven bot faces
+   are owner assets: framed here, never distorted. Model/provider values are mono. */
+
+.directory-view { padding-top: var(--s-2); }
+
+.directory-layout {
+  display: grid;
+  grid-template-columns: minmax(210px, var(--host-column)) minmax(0, 1fr);
+  gap: var(--s-6);
+  min-height: min(68vh, 680px);
+}
+
+.directory-list { overflow: auto; }
+.directory-list-content { padding: var(--s-2); }
+
+.directory-row {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  padding: var(--s-2) var(--s-3);
+  transition: background var(--dur-fast) var(--ease);
+}
+.directory-row:hover { background: var(--surface-hover); }
+/* Selected rows carry the same inset bar as the sidebar and settings nav. */
+.directory-row.selected { background: var(--accent-subtle); box-shadow: inset 2px 0 0 var(--accent); }
+
+.directory-row-main {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+  color: inherit;
+}
+
+.directory-row-name {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--w-label);
+}
+.directory-row-name span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.directory-row-text {
+  color: var(--faint);
+  font: var(--w-body) var(--text-2xs)/1.5 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* The one-letter team avatar and the bot faces share one frame. */
+.row-avatar {
+  display: grid;
+  place-items: center;
+  width: var(--s-8);
+  height: var(--s-8);
+  flex: none;
+  border: 1px solid var(--stroke-soft);
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  color: var(--muted);
+  font: var(--w-label) var(--text-sm)/1 var(--font-mono);
+}
+
+.bot-face {
+  display: grid;
+  place-items: center;
+  width: var(--s-8);
+  height: var(--s-8);
+  flex: none;
+  border: 1px solid var(--stroke-soft);
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  overflow: hidden;
+}
+.bot-face svg { width: 70%; height: 70%; display: block; }
+
+/* Bot/team faces are the page's identity marks: framed with a hairline of light. */
+.row-avatar,
+.bot-face {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.routine-state {
+  color: var(--faint);
+  font: var(--w-body) var(--text-2xs)/1.5 var(--font-mono);
+}
+
+/* ------------------------------------------------------------------ *
+ * Detail column
+ * ------------------------------------------------------------------ */
+
+.directory-detail { min-width: 0; }
+
+.bot-detail-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+  padding-bottom: var(--s-4);
+  border-bottom: 1px solid var(--stroke-soft);
+}
+.bot-detail-head .bot-face { width: var(--s-10); height: var(--s-10); }
+.bot-detail-identity { flex: 1 1 180px; min-width: 0; }
+.bot-detail-head h2,
+.bot-detail-identity .bot-model { overflow-wrap: anywhere; }
+.bot-detail-head h1 {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--w-heading);
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+}
+
+.directory-title-actions,
+.directory-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin-left: auto; }
+.directory-actions .button { min-width: 0; max-width: 100%; }
+@media (max-width: 640px) {
+  /* The main action takes the row; the rest share the next one, so nothing is cut off. */
+  .directory-actions { width: 100%; margin-left: 0; }
+  .directory-actions .button-primary {
+    flex: 1 1 100%;
+    justify-content: center;
+    white-space: normal;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .directory-actions .button:not(.button-primary) { flex: 1 1 0; justify-content: center; }
+}
+
+/* The fixed navigation column leaves too little room for a list plus a form on
+   tablets. Stack them before the detail column becomes the source of overflow. */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .directory-layout { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); min-height: 0; }
+  .directory-list { max-height: 240px; }
+}
+
+.directory-back { color: var(--muted); }
+
+/* A bot's facts as label and value rows: one line each, never run together. */
+.bot-facts { display: grid; gap: var(--s-2); margin: 0; }
+.bot-facts > div { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: var(--s-3); align-items: baseline; }
+.bot-facts dt { color: var(--faint); font: var(--w-label) var(--text-2xs)/1.6 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+.bot-facts dd { margin: 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.5; overflow-wrap: anywhere; }
+.bot-facts dd b { color: var(--ink); font-weight: var(--w-label); }
+
+.bot-model {
+  color: var(--muted);
+  font: var(--w-body) var(--text-xs)/1.5 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.bot-instructions {
+  margin: 0;
+  max-width: var(--reading);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.bot-chats {
+  margin-top: var(--s-4);
+  border-top: 1px solid var(--stroke-soft);
+}
+.bot-chats h3,
+.tool-group-title {
+  margin: var(--s-3) 0 var(--s-1);
+  font: var(--w-label) var(--text-2xs)/1 var(--font-mono);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.bot-chats-count { margin-left: var(--s-1); color: var(--faint); }
+.bot-chats-more { display: block; margin: var(--s-2) auto 0; min-height: 36px; }
+.bot-chats a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-1);
+  border-top: 1px solid var(--stroke-soft);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  transition: background var(--dur-fast) var(--ease);
+}
+.bot-chats a:first-of-type { border-top: 0; }
+.bot-chats a:hover { background: var(--surface-hover); }
+.bot-chats small {
+  color: var(--faint);
+  font: var(--w-body) var(--text-2xs)/1.5 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.team-bot-list { display: grid; gap: var(--s-1); }
+.team-bot-link {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-1) var(--s-2);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  transition: background var(--dur-fast) var(--ease);
+}
+.team-bot-link:hover { background: var(--surface-hover); }
+
+.team-member-choices { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.team-member-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-1) var(--s-3) var(--s-1) var(--s-1);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.team-member-choice:hover { border-color: var(--faint); color: var(--ink); }
+.team-member-choice:has(input:checked) {
+  border-color: var(--accent-strong);
+  color: var(--ink);
+  background: var(--accent-subtle);
+}
+.team-member-choice input { accent-color: var(--accent); margin-left: var(--s-1); }
+
+/* ------------------------------------------------------------------ *
+ * Tool picker: search, then groups that fold, each with a tick-all box.
+ * ------------------------------------------------------------------ */
+.tool-picker { display: grid; gap: var(--s-2); }
+.tool-picker-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.tool-search { position: relative; flex: 1 1 220px; display: flex; align-items: center; }
+.tool-search .icon { position: absolute; left: var(--s-2); width: 14px; height: 14px; color: var(--faint); pointer-events: none; }
+.tool-search input {
+  width: 100%;
+  min-height: var(--control);
+  padding: 0 var(--s-3) 0 calc(var(--s-2) + 20px);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-sm);
+}
+.tool-search input:focus { outline: none; border-color: var(--accent); }
+.tool-picker-bar .button.selected,
+.tool-filter-tabs .button.selected,
+.tool-readonly-btn.selected { border-color: var(--accent-strong); background: var(--accent-subtle); color: var(--ink); }
+.tool-filter-tabs { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.tool-section-label {
+  margin-top: var(--s-2);
+  padding: 0 var(--s-1);
+  color: var(--faint);
+  font-size: var(--text-2xs);
+  font-weight: var(--w-label);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.tool-group { border: 1px solid var(--stroke); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.tool-group-active { border-color: var(--accent); }
+.tool-group-head { display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-2) 0 var(--s-3); }
+.tool-readonly-btn { flex: none; padding: 3px 8px; font-size: var(--text-2xs); }
+.tool-safe { padding: 1px 6px; border-radius: var(--radius-pill); background: var(--accent-subtle); color: var(--accent-strong); font-size: var(--text-2xs); font-weight: var(--w-label); }
+.tool-group-head input { accent-color: var(--accent); width: 15px; height: 15px; flex: none; }
+.tool-group-toggle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 40px;
+  padding: 0 var(--s-3) 0 var(--s-1);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.tool-group-toggle:hover { color: var(--accent-strong); }
+.tool-group-name { flex: 1; min-width: 0; font-size: var(--text-sm); font-weight: var(--w-label); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tool-group-name small { margin-left: var(--s-1); color: var(--faint); font-weight: var(--w-body); font-size: var(--text-2xs); }
+.tool-group-count { flex: none; color: var(--muted); font: var(--text-xs)/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.tool-group-toggle .icon { flex: none; width: 13px; height: 13px; color: var(--faint); transition: transform var(--dur-fast) var(--ease); }
+.tool-group-toggle[aria-expanded="true"] .icon { transform: rotate(90deg); }
+.tool-group-body { display: flex; flex-wrap: wrap; gap: var(--s-2); padding: var(--s-1) var(--s-3) var(--s-3); border-top: 1px solid var(--stroke-soft); }
+.tool-group-body .team-member-choice { padding-top: 6px; padding-bottom: 6px; }
+.tool-asks { padding: 1px 6px; border-radius: var(--radius-pill); background: var(--wait-subtle); color: var(--wait); font-size: var(--text-2xs); font-weight: var(--w-label); }
+
+.tool-choice-all {
+  font-weight: var(--w-label);
+  color: var(--ink);
+  padding-bottom: var(--s-1);
+  margin-bottom: var(--s-1);
+  border-bottom: 1px solid var(--stroke-soft);
+}
+
+/* ------------------------------------------------------------------ *
+ * Pickers (faces and colours) — functional chips, one frame language
+ * ------------------------------------------------------------------ */
+
+.bot-avatar-pickers { display: grid; gap: var(--s-3); }
+.bot-icon-picker,
+.bot-color-picker { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+
+.bot-icon-choice {
+  display: grid;
+  place-items: center;
+  width: var(--s-10);
+  height: var(--s-10);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease);
+}
+.bot-icon-choice:hover { border-color: var(--faint); box-shadow: var(--shadow-lift); }
+.bot-icon-choice.selected {
+  border-color: var(--accent-strong);
+  background: var(--accent-subtle);
+  color: var(--accent-strong);
+}
+.bot-icon-choice .icon { width: var(--s-5); height: var(--s-5); }
+.bot-icon-choice .bot-face { width: var(--s-6); height: var(--s-6); border: 0; background: transparent; }
+
+.bot-color-choice {
+  width: var(--s-5);
+  height: var(--s-5);
+  padding: 0;
+  border: 1px solid var(--stroke);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.bot-color-choice:hover { transform: scale(1.12); }
+.bot-color-choice.selected {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--accent-strong);
+}
+
+/* ------------------------------------------------------------------ *
+ * Folder dialog — reuses field/dialog primitives; folder parts here
+ * ------------------------------------------------------------------ */
+
+.editor-dialog { width: min(720px, calc(100vw - var(--s-8))); }
+.editor-dialog h2,
+.editor-dialog .directory-form h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--w-heading);
+  letter-spacing: -.01em;
+}
+
+.directory-form { display: grid; gap: var(--s-4); padding-top: var(--s-4); }
+.directory-detail .detail-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+  padding-bottom: var(--s-3);
+  border-bottom: 1px solid var(--stroke-soft);
+}
+.directory-detail .detail-head h2 {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--w-heading);
+  letter-spacing: -.02em;
+}
+
+.folder-dialog { display: grid; gap: var(--s-3); }
+.folder-browsing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-3);
+  min-height: 0;
+}
+
+.folder-current {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  color: var(--muted);
+  font: var(--w-body) var(--text-xs)/1.5 var(--font-mono);
+}
+.folder-current .icon { flex: none; color: var(--faint); }
+
+.folder-browser-top {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding-bottom: var(--s-2);
+  border-bottom: 1px solid var(--stroke-soft);
+}
+
+.folder-address,
+.folder-naming { display: grid; gap: var(--s-1); }
+.folder-address .dialog-input,
+.folder-naming .dialog-input { font: var(--w-body) var(--text-xs)/1.5 var(--font-mono); }
+
+.folder-space {
+  max-height: 320px;
+  overflow: auto;
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-1);
+  border: 1px solid var(--stroke-soft);
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  /* The list sits in a well pressed into the dialog. */
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 5%, transparent);
+}
+.folder-space-empty {
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+  padding: var(--s-4);
+  color: var(--faint);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.folder-tile {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  padding: var(--s-2);
+  transition: background var(--dur-fast) var(--ease);
+}
+.folder-tile:hover { background: var(--surface-hover); }
+.folder-tile.picked { background: var(--accent-subtle); box-shadow: inset 2px 0 0 var(--accent); }
+
+.folder-tile-main {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-sm);
+}
+.folder-tile-main span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.folder-tile-main .icon { flex: none; color: var(--faint); }
+
+.folder-tile-enter {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+.folder-tile-enter:hover { color: var(--ink); }
+.folder-tile-enter .icon { width: var(--s-3); height: var(--s-3); }
+
+.folder-browser-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding-top: var(--s-2);
+  border-top: 1px solid var(--stroke-soft);
+  color: var(--faint);
+  font: var(--w-body) var(--text-2xs)/1.4 var(--font-mono);
+}
+.folder-auto {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font: var(--w-body) var(--text-xs)/1.4 var(--font-ui);
+}
+
+/* ------------------------------------------------------------------ *
+ * Phone
+ * ------------------------------------------------------------------ */
+
+@media (max-width: 640px) {
+  .directory-layout { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); min-height: 0; }
+  .directory-list { max-height: 240px; }
+  .folder-browsing { grid-template-columns: minmax(0, 1fr); }
+  .directory-title-actions,
+  .directory-actions { margin-left: 0; }
+}
+
+/* Empty rosters are first-run onboarding, not a blank directory pane. */
+.directory-empty {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  min-height: min(52vh, 480px);
+  padding: var(--s-6);
+}
+
+.directory-empty-mark {
+  display: grid;
+  place-items: center;
+  width: var(--s-12);
+  height: var(--s-12);
+  flex: none;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--stroke));
+  border-radius: var(--radius-lg);
+  background: var(--accent-subtle);
+  color: var(--accent);
+}
+
+.directory-empty-mark .icon { width: var(--s-5); height: var(--s-5); }
+.directory-empty-copy { display: grid; gap: var(--s-1); min-width: 0; }
+.directory-empty-copy h2 { margin: 0; font-size: var(--text-xl); font-weight: var(--w-heading); letter-spacing: -.02em; }
+.directory-empty-copy p { margin: 0; max-width: 44ch; color: var(--muted); font-size: var(--text-sm); line-height: 1.6; }
+.directory-empty > .button { margin-left: auto; flex: none; }
+
+@media (max-width: 760px) {
+  .directory-empty { align-items: flex-start; flex-wrap: wrap; min-height: 280px; padding: var(--s-4); }
+  .directory-empty > .button { margin-left: calc(var(--s-12) + var(--s-4)); }
+}
+
+/* Export/import templates: a compact pair of buttons with a status line under them. */
+.template-bar { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.template-note { flex: 1 1 100%; min-width: 0; }
+@media (max-width: 480px) {
+  .template-bar { width: 100%; }
+  .template-bar .button { flex: 1 1 0; justify-content: center; }
+}

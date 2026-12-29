@@ -1,0 +1,35 @@
+{
+  "id": "breeze",
+  "name": "Breeze RMM",
+  "profiles": ["work"],
+  "description": "Read-only Breeze RMM Partner API integration: list organizations, devices, and alerts using X-API-Key authentication.",
+  "mcpServers": [
+    {
+      "name": "Breeze RMM",
+      "transport": "stdio",
+      "command": "node",
+      "args": [
+        "${dir}/server.mjs"
+      ]
+    }
+  ],
+  "readOnlyTools": [
+    "breeze_test_connection",
+    "breeze_list_organizations",
+    "breeze_list_devices",
+    "breeze_get_device",
+    "breeze_list_alerts"
+  ],
+  "keys": [
+    {
+      "name": "BREEZE_BASE_URL",
+      "label": "Breeze Origin URL",
+      "hint": "Public Breeze origin only, e.g. https://breeze.example.com"
+    },
+    {
+      "name": "BREEZE_PARTNER_API_KEY",
+      "label": "Breeze Partner API Key",
+      "hint": "Read-only Partner API key (sent in X-API-Key header)."
+    }
+  ]
+}

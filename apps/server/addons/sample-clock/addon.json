@@ -1,0 +1,14 @@
+{
+  "id": "sample-clock",
+  "name": "Sample clock",
+  "description": "A harmless add-on that shows the format: one MCP server with a clock tool, plus a skill.",
+  "mcpServers": [
+    {
+      "name": "Sample clock",
+      "transport": "stdio",
+      "command": "node",
+      "args": ["${dir}/server.js"]
+    }
+  ],
+  "skill": "skill"
+}

@@ -1,0 +1,65 @@
+{
+  "id": "google-workspace",
+  "name": "Google Workspace (Multi-Tenant)",
+  "profiles": ["work"],
+  "description": "Multi-tenant read-only Google Workspace Admin Directory integration: manage multiple customer tenants with encrypted per-tenant credentials, strict single-tenant isolation, and list users, groups, domains, ChromeOS devices, and mobile devices.",
+  "mcpServers": [
+    {
+      "name": "Google Workspace",
+      "transport": "stdio",
+      "command": "node",
+      "args": ["${dir}/server.mjs"]
+    }
+  ],
+  "readOnlyTools": [
+    "gws_tenant_list",
+    "gws_test_connection",
+    "gws_list_users",
+    "gws_get_user",
+    "gws_list_groups",
+    "gws_list_domains",
+    "gws_list_chromeos_devices",
+    "gws_list_mobile_devices"
+  ],
+  "alwaysAskTools": [
+    "gws_tenant_add",
+    "gws_tenant_remove"
+  ],
+  "keys": [
+    {
+      "name": "GWS_VAULT_MASTER_KEY",
+      "label": "Vault Master Key (Optional)",
+      "hint": "64-hex-char AES-256-GCM key for encrypting per-tenant credentials. Auto-generated if omitted."
+    },
+    {
+      "name": "GWS_DATA_DIR",
+      "label": "Tenant Data Directory (Optional)",
+      "hint": "Directory for encrypted tenant registry (defaults to $HOME/.sysmate-gws-msp)."
+    },
+    {
+      "name": "GWS_ACCESS_TOKEN",
+      "label": "Default OAuth Access Token (Optional)",
+      "hint": "Fallback single-tenant bearer token when no tenants are registered."
+    },
+    {
+      "name": "GWS_CLIENT_ID",
+      "label": "Default OAuth Client ID (Optional)",
+      "hint": "Fallback single-tenant Google OAuth Client ID."
+    },
+    {
+      "name": "GWS_CLIENT_SECRET",
+      "label": "Default OAuth Client Secret (Optional)",
+      "hint": "Fallback single-tenant Google OAuth Client Secret."
+    },
+    {
+      "name": "GWS_REFRESH_TOKEN",
+      "label": "Default OAuth Refresh Token (Optional)",
+      "hint": "Fallback single-tenant Google OAuth Refresh Token."
+    },
+    {
+      "name": "GWS_CUSTOMER_ID",
+      "label": "Default Customer ID (Optional)",
+      "hint": "Defaults to my_customer."
+    }
+  ]
+}

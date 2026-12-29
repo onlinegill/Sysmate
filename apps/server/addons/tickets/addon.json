@@ -1,0 +1,73 @@
+{
+  "id": "tickets",
+  "name": "Tickets (Universal PSA)",
+  "profiles": ["work"],
+  "description": "Vendor-agnostic ticketing hub. Connect HaloPSA, Autotask, ConnectWise Manage, Syncro, SuperOps, Zendesk, Freshdesk, Jira Service Management, or any custom REST ticket API.",
+  "page": {
+    "title": "Tickets",
+    "file": "page/index.html",
+    "icon": "inbox"
+  },
+  "mcpServers": [
+    {
+      "name": "Tickets",
+      "transport": "stdio",
+      "command": "node",
+      "args": ["${dir}/server.mjs"]
+    }
+  ],
+  "readOnlyTools": [
+    "tickets_status",
+    "tickets_providers",
+    "tickets_list",
+    "tickets_search",
+    "tickets_get"
+  ],
+  "alwaysAskTools": [
+    "ticket_reply",
+    "ticket_note",
+    "ticket_set_status"
+  ],
+  "keys": [
+    {
+      "name": "TICKETS_PROVIDER",
+      "label": "Ticket System Provider",
+      "hint": "One of: halopsa, autotask, connectwise, syncro, superops, zendesk, freshdesk, jira, custom"
+    },
+    {
+      "name": "TICKETS_BASE_URL",
+      "label": "Base URL / Instance URL",
+      "hint": "HTTPS instance URL (e.g. https://your-org.halopsa.com, https://webservices14.autotask.net, https://your-sub.zendesk.com)"
+    },
+    {
+      "name": "TICKETS_API_KEY",
+      "label": "API Key / Token / Secret",
+      "hint": "Bearer token, API key, Freshdesk key, Jira API token, Zendesk token, Autotask secret, or ConnectWise private key."
+    },
+    {
+      "name": "TICKETS_USERNAME",
+      "label": "Username / Email / Client ID / Public Key",
+      "hint": "Autotask API user, HaloPSA OAuth client ID, Zendesk/Jira email, or ConnectWise company+public key."
+    },
+    {
+      "name": "TICKETS_INTEGRATION_CODE",
+      "label": "Integration Code / Tenant / Subdomain (Optional)",
+      "hint": "Autotask ApiIntegrationCode, ConnectWise clientId, HaloPSA tenant, or SuperOps CustomerSubDomain."
+    },
+    {
+      "name": "TICKETS_AUTH_HEADER",
+      "label": "Custom Auth Header (Optional)",
+      "hint": "For provider=custom only. Defaults to Authorization."
+    },
+    {
+      "name": "TICKETS_CUSTOM_LIST_PATH",
+      "label": "Custom List Path (Optional)",
+      "hint": "For provider=custom only. Defaults to /tickets"
+    },
+    {
+      "name": "TICKETS_CUSTOM_REPLY_PATH",
+      "label": "Custom Reply Path (Optional)",
+      "hint": "For provider=custom only. Use {id} placeholder, e.g. /tickets/{id}/reply"
+    }
+  ]
+}

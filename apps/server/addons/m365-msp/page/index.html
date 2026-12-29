@@ -1,0 +1,1175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>M365 Tenants</title>
+  <style>
+    :root {
+      --bg: #10121b;
+      --surface: #1b1e2c;
+      --surface-alt: #23273a;
+      --stroke: rgba(226, 232, 251, 0.12);
+      --ink: #e2e8fb;
+      --muted: #a2acc8;
+      --faint: #75809d;
+      --accent: #7c8ff8;
+      --accent-on: #ffffff;
+      --good: #34c38f;
+      --wait: #f1b44c;
+      --bad: #f46a6a;
+      --radius: 10px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .header h1 { margin: 0; font-size: 20px; font-weight: 650; }
+    .header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .toolbar label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    select, input, textarea {
+      background: var(--surface-alt);
+      color: var(--ink);
+      border: 1px solid var(--stroke);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    select:focus, input:focus { border-color: var(--accent); }
+    .tenant-select { flex: 1; min-width: min(260px, 100%); max-width: 100%; }
+    button, .btn-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--stroke);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 550;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    button:hover, .btn-link:hover { filter: brightness(1.08); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: var(--accent-on); border-color: transparent; }
+    .btn-danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 38%, transparent); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border: 1px solid var(--stroke);
+      background: var(--surface-alt);
+      color: var(--muted);
+    }
+    .badge.active, .badge.verified, .badge.success { color: var(--good); border-color: color-mix(in srgb, var(--good) 38%, transparent); }
+    .badge.disabled, .badge.failed, .badge.denied { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 38%, transparent); }
+    .badge.unverified, .badge.awaiting_approval, .badge.dry_run { color: var(--wait); border-color: color-mix(in srgb, var(--wait) 38%, transparent); }
+    .notice {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      border: 1px solid var(--stroke);
+      background: var(--surface-alt);
+    }
+    .notice.ok { border-color: color-mix(in srgb, var(--good) 42%, transparent); color: var(--good); }
+    .notice.err { border-color: color-mix(in srgb, var(--bad) 42%, transparent); color: var(--bad); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .identity-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .field .val {
+      font-size: 13px;
+      color: var(--ink);
+      word-break: break-all;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .inline-form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .inline-form input, .inline-form select { flex: 1; min-width: 160px; }
+    .actions-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--stroke); }
+    .section-title { margin: 0 0 8px; font-size: 14px; font-weight: 650; }
+    .subtext { margin: 0; font-size: 12px; color: var(--muted); }
+    .domains-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--stroke);
+    }
+    .domain-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .domain-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--stroke);
+      font-size: 13px;
+    }
+    .consent-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--stroke);
+      margin-top: 8px;
+    }
+    .consent-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .consent-url {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      word-break: break-all;
+    }
+    .users-list {
+      margin-top: 12px;
+      border: 1px solid var(--stroke);
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    .users-list table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .users-filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .users-filter-bar input { width: min(260px, 100%); font-size: 13px; padding: 6px 10px; }
+    @media (max-width: 520px) {
+      body { padding: 12px; }
+      .cred-actions { width: 100%; }
+      .cred-actions input { width: 100%; flex: 1; }
+    }
+    .users-list th, .users-list td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--stroke);
+    }
+    .users-list tr:last-child td { border-bottom: none; }
+    .users-list th { background: var(--surface-alt); color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .empty {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+    }
+    details summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      list-style: none;
+    }
+    details summary::-webkit-details-marker { display: none; }
+    .cred-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .cred-row {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--stroke);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .cred-meta { flex: 1; min-width: 220px; }
+    .cred-meta strong { display: block; font-size: 13px; color: var(--ink); }
+    .cred-meta small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .cred-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .cred-actions input { width: 220px; font-size: 13px; padding: 6px 9px; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 20;
+    }
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--stroke);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .modal h2 { margin: 0 0 8px; font-size: 16px; }
+    .hidden { display: none !important; }
+    .form-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <h1>Microsoft 365 Tenants</h1>
+        <p>Manage registered client tenants one at a time. Selecting a tenant here never sets a default tenant for your assistant.</p>
+      </div>
+      <div class="inline-form">
+        <button id="refresh-btn" type="button">Refresh</button>
+        <button id="toggle-add-btn" type="button" class="btn-primary">+ Add tenant</button>
+      </div>
+    </div>
+
+    <div id="status-banner" class="notice hidden" role="status"></div>
+
+    <!-- Top Tenant Selector -->
+    <div class="card">
+      <div class="toolbar">
+        <label for="tenant-select">Tenant</label>
+        <select id="tenant-select" class="tenant-select">
+          <option value="">Select a tenant</option>
+        </select>
+        <span id="tenant-count" class="subtext"></span>
+      </div>
+    </div>
+
+    <!-- Add Tenant Form -->
+    <div id="add-panel" class="card hidden">
+      <h2 class="section-title">Add client tenant</h2>
+      <p class="subtext">Use the client's display name, optional aliases, Microsoft Entra Tenant ID (GUID), and primary verified domain. This saves to the same registry the assistant uses.</p>
+      <form id="add-form" class="form-stack">
+        <div class="grid" style="margin-top: 4px;">
+          <div class="field">
+            <label for="add-name">Display name</label>
+            <input id="add-name" type="text" maxlength="80" placeholder="Contoso Ltd" required style="width:100%;" />
+          </div>
+          <div class="field">
+            <label for="add-aliases">Aliases (optional, comma-separated)</label>
+            <input id="add-aliases" type="text" placeholder="Contoso, CTL" style="width:100%;" />
+          </div>
+          <div class="field">
+            <label for="add-id">Tenant ID (GUID)</label>
+            <input id="add-id" type="text" class="mono" placeholder="11111111-1111-1111-1111-111111111111" required style="width:100%;" />
+          </div>
+          <div class="field">
+            <label for="add-domain">Primary domain (for new user UPNs)</label>
+            <input id="add-domain" type="text" placeholder="contoso.com" required style="width:100%;" />
+          </div>
+          <div class="field">
+            <label for="add-auth">Auth method</label>
+            <select id="add-auth" style="width:100%;">
+              <option value="app_client_credentials">Multi-tenant Entra app (client credentials)</option>
+              <option value="gdap_delegated">GDAP delegated access</option>
+            </select>
+          </div>
+        </div>
+        <div id="add-gdap-wrap" class="field hidden">
+          <label for="add-gdap-token">GDAP refresh token (encrypted at rest, never shown again)</label>
+          <input id="add-gdap-token" type="password" autocomplete="new-password" placeholder="Optional delegated refresh token" style="width:100%;" />
+        </div>
+        <div id="add-error" class="notice err hidden"></div>
+        <div class="inline-form">
+          <button type="submit" class="btn-primary" id="add-submit">Save tenant</button>
+          <button type="button" id="add-cancel">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Empty Prompt When No Tenant Selected -->
+    <div id="no-selection" class="card empty">
+      <strong>No tenant selected.</strong>
+      <p class="subtext" style="margin-top:6px;">Choose a tenant from the dropdown above to see its details, keys and settings, manage aliases and domains, send admin consent links, verify connectivity, or manage status.</p>
+    </div>
+
+    <!-- Selected Tenant Panel -->
+    <div id="detail-panel" class="card hidden">
+      <div class="header" style="margin-bottom: 12px;">
+        <div>
+          <div class="inline-form">
+            <h2 id="detail-heading" class="section-title" style="margin:0; font-size:17px;"></h2>
+            <span id="detail-aliases-badges" class="inline-form" style="gap:4px;"></span>
+            <span id="detail-status-badge" class="badge"></span>
+            <span id="detail-verified-badge" class="badge"></span>
+          </div>
+          <p id="detail-domain-sub" class="subtext" style="margin-top:3px;"></p>
+        </div>
+      </div>
+
+      <div class="identity-grid">
+        <div class="field">
+          <label for="rename-input">Display name (rename)</label>
+          <div class="inline-form">
+            <input id="rename-input" type="text" maxlength="80" />
+            <button id="rename-btn" type="button">Rename</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="aliases-input">Aliases (comma-separated, matched case-insensitively)</label>
+          <div class="inline-form">
+            <input id="aliases-input" type="text" placeholder="Contoso, CTL" />
+            <button id="aliases-btn" type="button">Save aliases</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label>Tenant ID</label>
+          <div class="inline-form" style="gap:6px;">
+            <div id="detail-tid" class="val mono" style="flex:1; min-width:0;"></div>
+            <button id="copy-tid-btn" type="button" class="btn-sm">Copy</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Primary domain (new user UPNs)</label>
+          <div id="detail-domain" class="val"></div>
+        </div>
+        <div class="field">
+          <label>Auth method</label>
+          <div id="detail-auth" class="val"></div>
+        </div>
+        <div class="field">
+          <label>Created</label>
+          <div id="detail-created" class="val"></div>
+        </div>
+        <div class="field">
+          <label>Last verified</label>
+          <div id="detail-verified" class="val"></div>
+        </div>
+        <div class="field">
+          <label>User count (last list)</label>
+          <div id="detail-user-count" class="val"></div>
+        </div>
+      </div>
+
+      <div id="detail-verify-error" class="notice err hidden" style="margin-top: 12px;"></div>
+
+      <!-- Verified Domains Section -->
+      <div class="domains-box">
+        <h3 class="section-title">Domains</h3>
+        <p class="subtext">Verified domains fetched from Microsoft Graph. Primary domain is used for new user UPNs and is selectable from the verified list.</p>
+        <div id="domains-list" class="domain-list"></div>
+        <div id="primary-domain-picker" class="field hidden" style="margin-top: 10px;">
+          <label for="primary-domain-select">Primary domain for new user UPNs</label>
+          <div class="inline-form">
+            <select id="primary-domain-select"></select>
+            <button id="primary-domain-btn" type="button">Set primary</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions-bar">
+        <button id="verify-btn" type="button" class="btn-primary">Verify tenant</button>
+        <button id="list-users-btn" type="button">List users</button>
+        <button id="audit-btn" type="button">Recent audit</button>
+        <button id="toggle-status-btn" type="button">Disable</button>
+        <button id="remove-btn" type="button" class="btn-danger" style="margin-left:auto;">Remove</button>
+      </div>
+
+      <div id="users-output" class="hidden"></div>
+      <div id="audit-output" class="hidden"></div>
+
+      <!-- Admin Consent Helper -->
+      <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--stroke);">
+        <h3 class="section-title">Admin consent links</h3>
+        <p class="subtext">Send both links to a Global Administrator in this client tenant. Only non-secret Application (client) IDs are used; secrets never leave Sysmate.</p>
+        <div id="consent-area"></div>
+      </div>
+
+    <!-- Keys & settings for the selected tenant (shared app credentials, masked) -->
+    <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--stroke);">
+      <details id="global-creds-details" open>
+        <summary>
+          <span id="global-creds-title">Keys &amp; settings</span>
+          <span id="global-creds-badge" class="badge">Masked status</span>
+        </summary>
+        <p class="subtext" id="tenant-keys-sub" style="margin-top: 8px;">App credentials below are shared across all tenants and stored encrypted on this host. Values are never shown again after saving. Type a new value to replace any saved entry.</p>
+        <div id="tenant-keys-status" class="grid" style="margin-top: 10px;"></div>
+        <div id="global-creds-notice" class="notice hidden" style="margin-top: 10px;"></div>
+        <div id="global-creds-list" class="cred-list"></div>
+      </details>
+    </div>
+    </div>
+
+  </div>
+
+  <!-- Confirm Remove Tenant Modal -->
+  <div id="remove-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="remove-modal-title">
+    <div class="modal">
+      <h2 id="remove-modal-title">Remove tenant?</h2>
+      <p id="remove-modal-body" class="subtext" style="font-size: 13px;"></p>
+      <div class="inline-form" style="margin-top: 16px; justify-content: flex-end;">
+        <button id="remove-cancel" type="button">Cancel</button>
+        <button id="remove-confirm" type="button" class="btn-danger">Remove tenant</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Remove Credential Modal -->
+  <div id="cred-remove-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cred-remove-title">
+    <div class="modal">
+      <h2 id="cred-remove-title">Remove saved credential?</h2>
+      <p id="cred-remove-body" class="subtext" style="font-size: 13px;"></p>
+      <div class="inline-form" style="margin-top: 16px; justify-content: flex-end;">
+        <button id="cred-remove-cancel" type="button">Cancel</button>
+        <button id="cred-remove-confirm" type="button" class="btn-danger">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const token = document.querySelector('meta[name="sysmate-addon-token"]')?.content || "";
+      const GUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      const DOMAIN_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
+
+      let seq = 1;
+      const pending = new Map();
+      let tenants = [];
+      let selectedTenantId = "";
+      let addonKeys = [];
+      let pendingRemoveKey = null;
+      let consentReqId = 0;
+
+      function sendRequest(payload) {
+        return new Promise((resolve, reject) => {
+          const id = seq++;
+          pending.set(id, { resolve, reject });
+          parent.postMessage({ sysmate: 1, id, ...payload }, "*");
+        });
+      }
+
+      async function callTool(tool, args = {}) {
+        const raw = await sendRequest({ type: "call", tool, args, token });
+        try {
+          const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
+          if (parsed && parsed.ok === false) {
+            throw new Error(parsed.error?.message || parsed.summary || "Action failed.");
+          }
+          return parsed;
+        } catch (err) {
+          if (err instanceof SyntaxError) return raw;
+          throw err;
+        }
+      }
+
+      function fetchAddonKeys() {
+        return sendRequest({ type: "addon.keys" });
+      }
+
+      function saveAddonKey(name, value) {
+        return sendRequest({ type: "addon.setKey", name, value });
+      }
+
+      window.addEventListener("message", (event) => {
+        if (event.source !== parent) return;
+        const msg = event.data;
+        if (!msg || msg.sysmate !== 1) return;
+        if (msg.type === "theme" && msg.vars) {
+          for (const [k, v] of Object.entries(msg.vars)) {
+            document.documentElement.style.setProperty(k, v);
+          }
+          return;
+        }
+        if (typeof msg.id === "number" && pending.has(msg.id)) {
+          const entry = pending.get(msg.id);
+          pending.delete(msg.id);
+          if (!msg.ok) {
+            entry.reject(new Error(msg.error || "Request failed."));
+          } else {
+            entry.resolve(msg.result);
+          }
+        }
+      });
+
+      const $ = (id) => document.getElementById(id);
+
+      function showBanner(text, kind = "ok") {
+        const el = $("status-banner");
+        el.textContent = text;
+        el.className = `notice ${kind}`;
+      }
+
+      function clearBanner() {
+        $("status-banner").className = "notice hidden";
+      }
+
+      function showCredNotice(text, kind = "ok") {
+        const el = $("global-creds-notice");
+        el.textContent = text;
+        el.className = `notice ${kind}`;
+      }
+
+      function clearCredNotice() {
+        $("global-creds-notice").className = "notice hidden";
+      }
+
+      function fmtDate(iso) {
+        if (!iso) return "Never";
+        try { return new Date(iso).toLocaleString(); } catch { return iso; }
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#39;");
+      }
+
+      function parseAliasesInput(raw) {
+        return String(raw || "")
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+      }
+
+      function verifiedLabel(t) {
+        if (t.lastVerifiedResult === "verified") return "verified";
+        if (t.lastVerifiedResult === "failed") return "failed";
+        return "unverified";
+      }
+
+      function renderGlobalKeys() {
+        const tenant = tenants.find((t) => t.tenantId === selectedTenantId);
+        const titleEl = $("global-creds-title");
+        if (titleEl) titleEl.textContent = tenant ? `Keys & settings \u2014 ${tenant.displayName}` : "Keys & settings";
+        const statusEl = $("tenant-keys-status");
+        if (statusEl) {
+          statusEl.innerHTML = tenant ? `
+            <div class="field"><label>Tenant status</label><div class="val">${escapeHtml(tenant.status)} \u00b7 ${escapeHtml(verifiedLabel(tenant))}</div></div>
+            <div class="field"><label>Auth method</label><div class="val">${tenant.authMethod === "gdap_delegated" ? "GDAP delegated" : "Multi-tenant Entra app"}</div></div>
+            <div class="field"><label>Tenant refresh token</label><div class="val">${tenant.hasGdapRefreshToken ? "Saved (encrypted, never shown)" : "Not set"}</div></div>
+            <div class="field"><label>Primary domain</label><div class="val">${escapeHtml(tenant.primaryDomain)}</div></div>` : "";
+        }
+        const savedCount = addonKeys.filter((k) => k.set).length;
+        const badge = $("global-creds-badge");
+        badge.textContent = `${savedCount} of ${addonKeys.length} saved`;
+        const byName = new Map(addonKeys.map((k) => [k.name, Boolean(k.set)]));
+        const ready = byName.get("M365_READ_CLIENT_ID")
+          && byName.get("M365_READ_CLIENT_SECRET")
+          && byName.get("M365_WRITE_CLIENT_ID")
+          && byName.get("M365_WRITE_CLIENT_SECRET");
+        badge.className = `badge ${ready ? "active" : "unverified"}`;
+
+        const container = $("global-creds-list");
+        container.innerHTML = "";
+        for (const key of addonKeys) {
+          const row = document.createElement("div");
+          row.className = "cred-row";
+          const statusText = key.set
+            ? "Saved, encrypted on this host. Type a new one to replace it."
+            : "Not set yet.";
+          const inputId = `cred-input-${key.name}`;
+          row.innerHTML = `
+            <div class="cred-meta">
+              <label for="${escapeHtml(inputId)}"><strong>${escapeHtml(key.label)}</strong></label>
+              <small>${escapeHtml(statusText)}${key.hint ? ` ${escapeHtml(key.hint)}` : ""}</small>
+            </div>
+            <div class="cred-actions">
+              <input id="${escapeHtml(inputId)}" type="password" autocomplete="new-password" spellcheck="false"
+                placeholder="${key.set ? "••••••••  (saved)" : escapeHtml(key.name)}" />
+              <button type="button" class="btn-sm save-key-btn" disabled>${key.set ? "Replace" : "Save"}</button>
+              ${key.set ? `<button type="button" class="btn-sm btn-danger remove-key-btn">Remove</button>` : ""}
+            </div>`;
+
+          const input = row.querySelector("input");
+          const saveBtn = row.querySelector(".save-key-btn");
+          const removeBtn = row.querySelector(".remove-key-btn");
+
+          input.addEventListener("input", () => {
+            saveBtn.disabled = !input.value.trim();
+          });
+          input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && !saveBtn.disabled) {
+              e.preventDefault();
+              saveBtn.click();
+            }
+          });
+
+          saveBtn.addEventListener("click", async () => {
+            const value = input.value;
+            if (!value.trim()) return;
+            clearCredNotice();
+            saveBtn.disabled = true;
+            if (removeBtn) removeBtn.disabled = true;
+            try {
+              addonKeys = await saveAddonKey(key.name, value);
+              input.value = "";
+              renderGlobalKeys();
+              if (selectedTenantId) void loadConsentUrls(selectedTenantId);
+              showCredNotice(key.set ? `${key.label} replaced.` : `${key.label} saved.`, "ok");
+            } catch (err) {
+              showCredNotice(err.message || "Could not save credential.", "err");
+              saveBtn.disabled = !input.value.trim();
+              if (removeBtn) removeBtn.disabled = false;
+            }
+          });
+
+          if (removeBtn) {
+            removeBtn.addEventListener("click", () => {
+              pendingRemoveKey = key;
+              $("cred-remove-body").textContent = `Remove the saved ${key.label}? Microsoft 365 actions that require it will stop working until a new value is saved.`;
+              $("cred-remove-modal").classList.remove("hidden");
+            });
+          }
+
+          container.appendChild(row);
+        }
+      }
+
+      function renderDropdown() {
+        const sel = $("tenant-select");
+        const prev = selectedTenantId;
+        sel.innerHTML = `<option value="">Select a tenant</option>`;
+        for (const t of tenants) {
+          const opt = document.createElement("option");
+          opt.value = t.tenantId;
+          const ver = verifiedLabel(t);
+          opt.textContent = `${t.displayName} (${t.primaryDomain}) — ${t.status}, ${ver}`;
+          sel.appendChild(opt);
+        }
+        sel.value = tenants.some((t) => t.tenantId === prev) ? prev : "";
+        selectedTenantId = sel.value;
+        $("tenant-count").textContent = `${tenants.length} registered`;
+      }
+
+      function renderDomains(tenant) {
+        const listEl = $("domains-list");
+        const pickerEl = $("primary-domain-picker");
+        const selectEl = $("primary-domain-select");
+        const domains = Array.isArray(tenant.verifiedDomains) ? tenant.verifiedDomains : [];
+
+        if (!domains.length) {
+          listEl.innerHTML = `<p class="subtext">No verified domain list stored yet. Click <strong>Verify tenant</strong> to fetch all verified domains from Microsoft Graph.</p>`;
+          pickerEl.classList.add("hidden");
+          return;
+        }
+
+        listEl.innerHTML = domains.map((d) => {
+          const badges = [];
+          if (d.isDefault) badges.push(`<span class="badge verified">default</span>`);
+          if (d.isInitial) badges.push(`<span class="badge">initial</span>`);
+          if (d.name.toLowerCase() === tenant.primaryDomain.toLowerCase()) {
+            badges.push(`<span class="badge active">primary UPN</span>`);
+          }
+          return `<div class="domain-row"><span class="mono">${escapeHtml(d.name)}</span><span class="inline-form" style="gap:4px;">${badges.join("")}</span></div>`;
+        }).join("");
+
+        selectEl.innerHTML = "";
+        for (const d of domains) {
+          const opt = document.createElement("option");
+          opt.value = d.name;
+          opt.textContent = d.isDefault ? `${d.name} (Microsoft 365 default)` : d.name;
+          selectEl.appendChild(opt);
+        }
+        selectEl.value = domains.some((d) => d.name === tenant.primaryDomain)
+          ? tenant.primaryDomain
+          : domains[0].name;
+        pickerEl.classList.remove("hidden");
+      }
+
+      function renderDetail() {
+        const tenant = tenants.find((t) => t.tenantId === selectedTenantId);
+        if (!tenant) {
+          $("no-selection").classList.remove("hidden");
+          $("detail-panel").classList.add("hidden");
+          return;
+        }
+        $("no-selection").classList.add("hidden");
+        $("detail-panel").classList.remove("hidden");
+
+        $("detail-heading").textContent = tenant.displayName;
+        const aliases = Array.isArray(tenant.aliases) ? tenant.aliases : [];
+        $("detail-aliases-badges").innerHTML = aliases.map((a) => `<span class="badge">${escapeHtml(a)}</span>`).join("");
+        $("detail-domain-sub").textContent = `${tenant.authMethod === "gdap_delegated" ? "GDAP delegated" : "Multi-tenant Entra app"} · Primary domain: ${tenant.primaryDomain}`;
+        $("rename-input").value = tenant.displayName;
+        $("aliases-input").value = aliases.join(", ");
+
+        const statusBadge = $("detail-status-badge");
+        statusBadge.textContent = tenant.status;
+        statusBadge.className = `badge ${tenant.status}`;
+
+        const ver = verifiedLabel(tenant);
+        const verBadge = $("detail-verified-badge");
+        verBadge.textContent = ver === "verified" ? "Verified" : ver === "failed" ? "Verify failed" : "Not verified";
+        verBadge.className = `badge ${ver}`;
+
+        $("detail-tid").textContent = tenant.tenantId;
+        $("detail-domain").textContent = tenant.primaryDomain;
+        $("detail-auth").textContent = tenant.authMethod === "gdap_delegated"
+          ? `gdap_delegated (${tenant.hasGdapRefreshToken ? "refresh token saved" : "token not set"})`
+          : "app_client_credentials";
+        $("detail-created").textContent = fmtDate(tenant.createdAt);
+        $("detail-verified").textContent = tenant.lastVerifiedAt
+          ? `${fmtDate(tenant.lastVerifiedAt)} (${ver})`
+          : "Never";
+        $("detail-user-count").textContent = typeof tenant.lastUserCount === "number"
+          ? `${tenant.lastUserCount} user(s)${tenant.lastUserCountAt ? ` · ${fmtDate(tenant.lastUserCountAt)}` : ""}`
+          : "Not fetched yet";
+
+        const errEl = $("detail-verify-error");
+        if (tenant.lastVerifiedResult === "failed" && tenant.lastVerifiedError) {
+          errEl.textContent = tenant.lastVerifiedError;
+          errEl.classList.remove("hidden");
+        } else {
+          errEl.classList.add("hidden");
+        }
+
+        renderDomains(tenant);
+        renderGlobalKeys();
+
+        const isDisabled = tenant.status !== "active";
+        $("toggle-status-btn").textContent = isDisabled ? "Enable" : "Disable";
+        $("verify-btn").disabled = isDisabled;
+        $("list-users-btn").disabled = isDisabled;
+        $("users-output").classList.add("hidden");
+        $("users-output").innerHTML = "";
+        $("audit-output").classList.add("hidden");
+        $("audit-output").innerHTML = "";
+
+        void loadConsentUrls(tenant.tenantId);
+      }
+
+      async function loadConsentUrls(tenantId) {
+        const reqId = ++consentReqId;
+        const container = $("consent-area");
+        container.innerHTML = `<p class="subtext" style="margin-top:8px;">Loading consent URLs…</p>`;
+        try {
+          const res = await callTool("m365_page_consent_urls", { tenant: tenantId });
+          if (reqId !== consentReqId || selectedTenantId !== tenantId) return;
+          const { readConsentUrl, writeConsentUrl } = res.data || {};
+          const items = [
+            { label: "Read-Only App Consent", url: readConsentUrl, envKey: "M365_READ_CLIENT_ID" },
+            { label: "Write App Consent", url: writeConsentUrl, envKey: "M365_WRITE_CLIENT_ID" },
+          ];
+          container.innerHTML = "";
+          for (const item of items) {
+            const row = document.createElement("div");
+            row.className = "consent-row";
+            if (!item.url) {
+              row.innerHTML = `<div class="consent-top"><strong>${escapeHtml(item.label)}</strong><span class="badge unverified">${escapeHtml(item.envKey)} not set</span></div><p class="subtext">Configure ${escapeHtml(item.envKey)} in Global app credentials below to generate this link.</p>`;
+            } else {
+              const safeUrl = escapeHtml(item.url);
+              row.innerHTML = `
+                <div class="consent-top">
+                  <strong>${escapeHtml(item.label)}</strong>
+                  <div class="inline-form">
+                    <button type="button" class="btn-sm copy-btn">Copy</button>
+                    <a class="btn-link btn-sm" href="${safeUrl}" target="_blank" rel="noopener noreferrer">Open</a>
+                  </div>
+                </div>
+                <div class="consent-url">${safeUrl}</div>`;
+              row.querySelector(".copy-btn").addEventListener("click", async () => {
+                try {
+                  await navigator.clipboard.writeText(item.url);
+                  showBanner(`${item.label} link copied to clipboard.`, "ok");
+                } catch {
+                  showBanner("Copy blocked by browser—select and copy the URL text directly.", "err");
+                }
+              });
+            }
+            container.appendChild(row);
+          }
+        } catch (err) {
+          if (reqId !== consentReqId || selectedTenantId !== tenantId) return;
+          container.innerHTML = `<p class="notice err" style="margin-top:8px;">${escapeHtml(err.message)}</p>`;
+        }
+      }
+
+      async function loadAll(keepSelection = true) {
+        try {
+          const [listRes, keysRes] = await Promise.all([
+            callTool("m365_tenant_list"),
+            fetchAddonKeys(),
+          ]);
+          tenants = listRes?.data?.tenants || [];
+          addonKeys = Array.isArray(keysRes) ? keysRes : [];
+          if (!keepSelection) selectedTenantId = "";
+          renderGlobalKeys();
+          renderDropdown();
+          renderDetail();
+        } catch (err) {
+          showBanner(err.message, "err");
+        }
+      }
+
+      $("tenant-select").addEventListener("change", (e) => {
+        selectedTenantId = e.target.value;
+        clearBanner();
+        renderDetail();
+      });
+
+      $("refresh-btn").addEventListener("click", () => {
+        clearBanner();
+        clearCredNotice();
+        void loadAll(true);
+      });
+
+      $("toggle-add-btn").addEventListener("click", () => {
+        $("add-panel").classList.toggle("hidden");
+        $("add-error").classList.add("hidden");
+      });
+
+      $("add-cancel").addEventListener("click", () => {
+        $("add-panel").classList.add("hidden");
+        $("add-error").classList.add("hidden");
+      });
+
+      $("add-auth").addEventListener("change", (e) => {
+        const isGdap = e.target.value === "gdap_delegated";
+        $("add-gdap-wrap").classList.toggle("hidden", !isGdap);
+        if (!isGdap) $("add-gdap-token").value = "";
+      });
+
+      $("add-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errBox = $("add-error");
+        errBox.classList.add("hidden");
+
+        const displayName = $("add-name").value.trim();
+        const aliases = parseAliasesInput($("add-aliases").value);
+        const tenantId = $("add-id").value.trim().toLowerCase();
+        const primaryDomain = $("add-domain").value.trim().toLowerCase();
+        const authMethod = $("add-auth").value;
+        const gdapRefreshToken = authMethod === "gdap_delegated" ? $("add-gdap-token").value.trim() : "";
+
+        if (!displayName) {
+          errBox.textContent = "Display name is required.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+        if (!GUID_RE.test(tenantId)) {
+          errBox.textContent = "Tenant ID must be a valid Microsoft Entra GUID (xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx).";
+          errBox.classList.remove("hidden");
+          return;
+        }
+        if (!DOMAIN_RE.test(primaryDomain)) {
+          errBox.textContent = "Primary domain must look like a valid domain (for example, contoso.com).";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        $("add-submit").disabled = true;
+        try {
+          const args = { displayName, aliases, tenantId, primaryDomain, authMethod };
+          if (gdapRefreshToken) args.gdapRefreshToken = gdapRefreshToken;
+          await callTool("m365_page_tenant_add", args);
+          $("add-form").reset();
+          $("add-gdap-wrap").classList.add("hidden");
+          $("add-panel").classList.add("hidden");
+          selectedTenantId = tenantId;
+          await loadAll(true);
+          showBanner(`Added ${displayName}. Send the admin consent links below, then click Verify tenant.`, "ok");
+        } catch (err) {
+          errBox.textContent = err.message;
+          errBox.classList.remove("hidden");
+        } finally {
+          $("add-submit").disabled = false;
+        }
+      });
+
+      $("rename-btn").addEventListener("click", async () => {
+        if (!selectedTenantId) return;
+        const newDisplayName = $("rename-input").value.trim();
+        if (!newDisplayName) return showBanner("Enter a display name before renaming.", "err");
+        $("rename-btn").disabled = true;
+        try {
+          await callTool("m365_page_tenant_rename", { tenant: selectedTenantId, newDisplayName });
+          await loadAll(true);
+          showBanner(`Renamed tenant to "${newDisplayName}".`, "ok");
+        } catch (err) {
+          showBanner(err.message, "err");
+        } finally {
+          $("rename-btn").disabled = false;
+        }
+      });
+
+      $("aliases-btn").addEventListener("click", async () => {
+        if (!selectedTenantId) return;
+        const aliases = parseAliasesInput($("aliases-input").value);
+        $("aliases-btn").disabled = true;
+        try {
+          const res = await callTool("m365_page_tenant_set_aliases", { tenant: selectedTenantId, aliases });
+          await loadAll(true);
+          showBanner(res.summary || "Aliases updated.", "ok");
+        } catch (err) {
+          showBanner(err.message, "err");
+        } finally {
+          $("aliases-btn").disabled = false;
+        }
+      });
+
+      $("primary-domain-btn").addEventListener("click", async () => {
+        if (!selectedTenantId) return;
+        const primaryDomain = $("primary-domain-select").value;
+        if (!primaryDomain) return;
+        $("primary-domain-btn").disabled = true;
+        try {
+          const res = await callTool("m365_page_tenant_set_primary_domain", { tenant: selectedTenantId, primaryDomain });
+          await loadAll(true);
+          showBanner(res.summary || "Primary domain updated.", "ok");
+        } catch (err) {
+          showBanner(err.message, "err");
+        } finally {
+          $("primary-domain-btn").disabled = false;
+        }
+      });
+
+      $("verify-btn").addEventListener("click", async () => {
+        if (!selectedTenantId) return;
+        $("verify-btn").disabled = true;
+        try {
+          const res = await callTool("m365_verify_tenant", { tenant: selectedTenantId, requestedBy: "owner (ui)" });
+          await loadAll(true);
+          showBanner(res.summary || "Tenant verified.", "ok");
+        } catch (err) {
+          await loadAll(true);
+          showBanner(err.message, "err");
+        } finally {
+          $("verify-btn").disabled = false;
+        }
+      });
+
+      $("copy-tid-btn").addEventListener("click", async () => {
+        const tid = $("detail-tid").textContent.trim();
+        if (!tid) return;
+        try {
+          await navigator.clipboard.writeText(tid);
+          showBanner("Tenant ID copied to clipboard.", "ok");
+        } catch {
+          showBanner("Copy blocked by browser—select and copy the Tenant ID directly.", "err");
+        }
+      });
+
+      $("list-users-btn").addEventListener("click", async () => {
+        if (!selectedTenantId) return;
+        $("list-users-btn").disabled = true;
+        const out = $("users-output");
+        out.classList.remove("hidden");
+        out.innerHTML = `<p class="subtext" style="margin-top:10px;">Loading users…</p>`;
+        try {
+          const res = await callTool("m365_list_users", { tenant: selectedTenantId, limit: 100, requestedBy: "owner (ui)" });
+          const users = res?.data?.users || [];
+          const count = res?.data?.count ?? users.length;
+          const truncated = Boolean(res?.data?.truncated);
+          await loadAll(true);
+          out.classList.remove("hidden");
+          if (!users.length) {
+            out.innerHTML = `<p class="subtext" style="margin-top:10px;">No users returned (0 users).</p>`;
+          } else {
+            out.innerHTML = `
+              <div class="users-filter-bar">
+                <p id="users-summary" class="subtext">Showing ${count} user(s)${truncated ? " (truncated at 100)" : ""} (read-only).</p>
+                <input id="users-filter" type="search" placeholder="Filter users by name or UPN…" aria-label="Filter users" />
+              </div>
+              <div class="users-list" style="margin-top:6px;">
+                <table>
+                  <thead><tr><th>Name</th><th>User Principal Name</th><th>Status</th></tr></thead>
+                  <tbody id="users-tbody"></tbody>
+                </table>
+              </div>`;
+            const renderRows = (query) => {
+              const q = query.trim().toLowerCase();
+              const filtered = q
+                ? users.filter((u) =>
+                    String(u.displayName || "").toLowerCase().includes(q)
+                    || String(u.userPrincipalName || "").toLowerCase().includes(q)
+                    || String(u.mail || "").toLowerCase().includes(q))
+                : users;
+              $("users-summary").textContent = q
+                ? `Showing ${filtered.length} of ${count} user(s) matching "${query.trim()}".`
+                : `Showing ${count} user(s)${truncated ? " (truncated at 100)" : ""} (read-only).`;
+              $("users-tbody").innerHTML = filtered.length
+                ? filtered.map((u) => `
+                  <tr>
+                    <td>${escapeHtml(u.displayName || "—")}</td>
+                    <td class="mono">${escapeHtml(u.userPrincipalName || u.mail || "—")}</td>
+                    <td><span class="badge ${u.accountEnabled ? "active" : "disabled"}">${u.accountEnabled ? "Enabled" : "Disabled"}</span></td>
+                  </tr>`).join("")
+                : `<tr><td colspan="3" class="subtext">No users match that filter.</td></tr>`;
+            };
+            renderRows("");
+            $("users-filter").addEventListener("input", (e) => renderRows(e.target.value));
+          }
+        } catch (err) {
+          out.innerHTML = `<p class="notice err" style="margin-top:10px;">${escapeHtml(err.message)}</p>`;
+        } finally {
+          $("list-users-btn").disabled = false;
+        }
+      });
+
+      $("audit-btn").addEventListener("click", async () => {
+        if (!selectedTenantId) return;
+        $("audit-btn").disabled = true;
+        const out = $("audit-output");
+        out.classList.remove("hidden");
+        out.innerHTML = `<p class="subtext" style="margin-top:10px;">Loading recent audit log…</p>`;
+        try {
+          const res = await callTool("m365_audit_recent", { tenant: selectedTenantId, limit: 25 });
+          const entries = res?.data?.entries || [];
+          if (!entries.length) {
+            out.innerHTML = `<p class="subtext" style="margin-top:10px;">No audit log entries recorded for this tenant yet.</p>`;
+          } else {
+            const rows = entries.map((entry) => `
+              <tr>
+                <td class="mono" style="white-space:nowrap;">${escapeHtml(fmtDate(entry.timestamp))}</td>
+                <td class="mono">${escapeHtml(entry.action || "—")}</td>
+                <td><span class="badge ${escapeHtml(entry.result || "")}">${escapeHtml(entry.result || "—")}</span></td>
+                <td>${escapeHtml(entry.summary || entry.target || "—")}</td>
+              </tr>`).join("");
+            out.innerHTML = `
+              <p class="subtext" style="margin-top:12px;">Showing ${entries.length} most recent audit log entry(ies).</p>
+              <div class="users-list" style="margin-top:6px;">
+                <table>
+                  <thead><tr><th>Time</th><th>Action</th><th>Result</th><th>Summary</th></tr></thead>
+                  <tbody>${rows}</tbody>
+                </table>
+              </div>`;
+          }
+        } catch (err) {
+          out.innerHTML = `<p class="notice err" style="margin-top:10px;">${escapeHtml(err.message)}</p>`;
+        } finally {
+          $("audit-btn").disabled = false;
+        }
+      });
+
+      $("toggle-status-btn").addEventListener("click", async () => {
+        const tenant = tenants.find((t) => t.tenantId === selectedTenantId);
+        if (!tenant) return;
+        const tool = tenant.status === "active" ? "m365_page_tenant_disable" : "m365_page_tenant_enable";
+        $("toggle-status-btn").disabled = true;
+        try {
+          const res = await callTool(tool, { tenant: tenant.tenantId });
+          await loadAll(true);
+          showBanner(res.summary || "Tenant status updated.", "ok");
+        } catch (err) {
+          showBanner(err.message, "err");
+        } finally {
+          $("toggle-status-btn").disabled = false;
+        }
+      });
+
+      $("remove-btn").addEventListener("click", () => {
+        const tenant = tenants.find((t) => t.tenantId === selectedTenantId);
+        if (!tenant) return;
+        $("remove-modal-body").textContent = `Remove "${tenant.displayName}" (${tenant.primaryDomain}) from the Sysmate tenant registry? This does not delete any users or data inside Microsoft 365.`;
+        $("remove-modal").classList.remove("hidden");
+      });
+
+      $("remove-cancel").addEventListener("click", () => {
+        $("remove-modal").classList.add("hidden");
+      });
+
+      $("remove-confirm").addEventListener("click", async () => {
+        const tenant = tenants.find((t) => t.tenantId === selectedTenantId);
+        if (!tenant) return;
+        $("remove-confirm").disabled = true;
+        try {
+          await callTool("m365_page_tenant_remove", { tenant: tenant.tenantId });
+          $("remove-modal").classList.add("hidden");
+          selectedTenantId = "";
+          await loadAll(false);
+          showBanner(`Removed "${tenant.displayName}" (${tenant.primaryDomain}) from the local registry.`, "ok");
+        } catch (err) {
+          $("remove-modal").classList.add("hidden");
+          showBanner(err.message, "err");
+        } finally {
+          $("remove-confirm").disabled = false;
+        }
+      });
+
+      $("cred-remove-cancel").addEventListener("click", () => {
+        pendingRemoveKey = null;
+        $("cred-remove-modal").classList.add("hidden");
+      });
+
+      $("cred-remove-confirm").addEventListener("click", async () => {
+        const key = pendingRemoveKey;
+        if (!key) return;
+        pendingRemoveKey = null;
+        $("cred-remove-confirm").disabled = true;
+        try {
+          addonKeys = await saveAddonKey(key.name, "");
+          $("cred-remove-modal").classList.add("hidden");
+          renderGlobalKeys();
+          if (selectedTenantId) void loadConsentUrls(selectedTenantId);
+          showCredNotice(`${key.label} removed.`, "ok");
+        } catch (err) {
+          $("cred-remove-modal").classList.add("hidden");
+          showCredNotice(err.message || "Could not remove credential.", "err");
+        } finally {
+          $("cred-remove-confirm").disabled = false;
+        }
+      });
+
+      $("remove-modal").addEventListener("click", (e) => {
+        if (e.target === $("remove-modal")) $("remove-modal").classList.add("hidden");
+      });
+      $("cred-remove-modal").addEventListener("click", (e) => {
+        if (e.target === $("cred-remove-modal")) {
+          pendingRemoveKey = null;
+          $("cred-remove-modal").classList.add("hidden");
+        }
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        if (!$("remove-modal").classList.contains("hidden")) {
+          $("remove-modal").classList.add("hidden");
+        }
+        if (!$("cred-remove-modal").classList.contains("hidden")) {
+          pendingRemoveKey = null;
+          $("cred-remove-modal").classList.add("hidden");
+        }
+      });
+
+      // Initial load (never selects a tenant by default).
+      void loadAll(false);
+    })();
+  </script>
+</body>
+</html>

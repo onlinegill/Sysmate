@@ -1,0 +1,47 @@
+{
+  "id": "halopsa",
+  "name": "HaloPSA",
+  "profiles": ["work"],
+  "description": "Read-only HaloPSA integration: list clients, sites, users, tickets, and assets via OAuth2 client credentials.",
+  "mcpServers": [
+    {
+      "name": "HaloPSA",
+      "transport": "stdio",
+      "command": "node",
+      "args": [
+        "${dir}/server.mjs"
+      ]
+    }
+  ],
+  "readOnlyTools": [
+    "halopsa_test_connection",
+    "halopsa_list_clients",
+    "halopsa_list_sites",
+    "halopsa_list_users",
+    "halopsa_list_tickets",
+    "halopsa_get_ticket",
+    "halopsa_list_assets"
+  ],
+  "keys": [
+    {
+      "name": "HALOPSA_BASE_URL",
+      "label": "HaloPSA Instance URL",
+      "hint": "Your HaloPSA instance origin, e.g. https://your-org.halopsa.com"
+    },
+    {
+      "name": "HALOPSA_CLIENT_ID",
+      "label": "HaloPSA Client ID",
+      "hint": "OAuth2 API application Client ID."
+    },
+    {
+      "name": "HALOPSA_CLIENT_SECRET",
+      "label": "HaloPSA Client Secret",
+      "hint": "OAuth2 API application Client Secret."
+    },
+    {
+      "name": "HALOPSA_TENANT",
+      "label": "HaloPSA Tenant (Optional)",
+      "hint": "Required only for hosted multi-tenant HaloPSA URLs."
+    }
+  ]
+}

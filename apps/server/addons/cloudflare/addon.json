@@ -1,0 +1,36 @@
+{
+  "id": "cloudflare",
+  "name": "Cloudflare",
+  "profiles": ["work"],
+  "description": "Read-only Cloudflare integration: inspect accounts, zones, DNS records, registrar domains, and Zero Trust lists.",
+  "mcpServers": [
+    {
+      "name": "Cloudflare",
+      "transport": "stdio",
+      "command": "node",
+      "args": [
+        "${dir}/server.mjs"
+      ]
+    }
+  ],
+  "readOnlyTools": [
+    "cloudflare_test_connection",
+    "cloudflare_list_accounts",
+    "cloudflare_list_zones",
+    "cloudflare_list_dns_records",
+    "cloudflare_list_registrar_domains",
+    "cloudflare_list_zero_trust_lists"
+  ],
+  "keys": [
+    {
+      "name": "CLOUDFLARE_API_TOKEN",
+      "label": "Cloudflare API Token",
+      "hint": "Scoped read-only Cloudflare API token."
+    },
+    {
+      "name": "CLOUDFLARE_ACCOUNT_ID",
+      "label": "Default Account ID (Optional)",
+      "hint": "Optional default account ID for registrar and Zero Trust list queries."
+    }
+  ]
+}

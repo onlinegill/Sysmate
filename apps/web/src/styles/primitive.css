@@ -1,0 +1,439 @@
+/* primitive — split from legacy-linuxweb/sysmate/system during the shell redesign.
+   Tokens only for anything new. */
+/*
+ * The shared primitives: buttons, inputs, dialogs, badges. Colors and geometry
+ * come from tokens.css — nothing here may re-declare a token or a palette.
+ */
+html { font-family: var(--font-ui); }
+.icon { width: var(--s-4); height: var(--s-4); flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.icon-library { position: absolute; width: 0; height: 0; overflow: hidden; }
+body { font-size: var(--text-md); line-height: 1.5; caret-color: var(--accent); font-variant-numeric: tabular-nums; }
+::selection { background: color-mix(in srgb, var(--accent) 24%, transparent); }
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--faint) 45%, transparent) transparent; }
+a { color: inherit; text-decoration: none; }
+h1, h2, h3 { text-wrap: balance; }
+:is(button, input, select, textarea, a, [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+textarea.dialog-input { padding: 8px 10px; line-height: 1.55; }
+select {
+  appearance: none; padding-right: 28px !important; background-repeat: no-repeat !important; background-position: right 9px center !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5 5 6.5l3-3' fill='none' stroke='%238b8d94' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+}
+input[type="checkbox"]:not([role="switch"]) { accent-color: var(--accent); }
+input[role="switch"]::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
+  background: #fff; box-shadow: var(--shadow-lift); transition: transform .16s var(--ease);
+}
+input[role="switch"]:checked { background: var(--accent); }
+input[role="switch"]:checked::after { transform: translateX(12px); }
+input[role="switch"]:disabled { opacity: .5; cursor: not-allowed; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; }
+}
+/* Sysmate additions on top of the LinuxWeb stylesheet. */
+::selection { background: var(--accent-subtle); }
+a.icon-button { display: grid; place-items: center; text-decoration: none; color: inherit; }
+
+
+/* Settings: a 220px sidebar and a form column, as in Otto's Settings window. */
+html[data-font-scale="small"] { zoom: .92; }
+html[data-font-scale="large"] { zoom: 1.12; }
+@media (max-width: 720px) { .documents-layout { grid-template-columns: 1fr; } }
+@keyframes browser-card-spin { to { transform: rotate(360deg); } }
+@keyframes browser-card-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+*, *::before, *::after { box-sizing: border-box; }
+html { min-width: 320px; }
+body { margin: 0; background: var(--bg); color: var(--ink); min-height: 100vh; }
+button, input, textarea { font: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:disabled { cursor: not-allowed; opacity: .45; }
+input, textarea { color: var(--ink); }
+button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 3px; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Otto's native Chat surface: compact translucent rail, conversation and
+   optional work pane. These styles intentionally preserve terminal/file IDs. */
+:root {
+}
+[data-theme="light"] {
+}
+html { background: var(--bg); }
+body { background: var(--bg); }
+
+.ghost-icon:hover { background: var(--surface-hover); color: var(--ink); }
+
+.ghost-icon .icon { width: 16px; height: 16px; }
+
+.icon-button:hover { background: var(--surface-hover); color: var(--ink); }
+
+.button-primary { background: var(--accent); color: var(--accent-on); }
+
+.button-soft { background: var(--surface); color: var(--ink); border-color: var(--stroke); }
+
+.button-soft:hover { background: var(--surface-hover); }
+
+.surface { background: var(--surface); border: 1px solid var(--stroke); border-radius: var(--radius); min-width: 0; }
+
+.surface-heading { display: flex; justify-content: space-between; align-items: center; padding: var(--s-5) var(--s-5) var(--s-4); gap: var(--s-3); }
+
+.surface-heading h2 { font-size: var(--text-lg); letter-spacing: -.01em; margin: var(--s-1) 0 0; }
+
+.text-action .icon { width: 14px; height: 14px; }
+
+.row-status.running { color: var(--good); border-color: var(--good-subtle); }
+
+.view-title-row { margin: var(--s-2) 0 var(--s-7, 28px); }
+
+.tool-button .icon { width: 13px; height: 13px; }
+
+.send-button .icon { width: 17px; height: 17px; }
+
+.inline-notice { border: 1px solid var(--bad-subtle); border-radius: var(--radius); color: var(--bad); background: var(--bad-subtle); padding: var(--s-3) var(--s-4); font-size: var(--text-xs); margin: calc(-1 * var(--s-3)) 0 var(--s-4); }
+
+.app-dialog { width: min(94vw, 480px); padding: var(--s-6); border: 1px solid var(--stroke); border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-pop); max-height: calc(100dvh - var(--s-6)); overflow: auto; }
+
+/* Backdrop scrim: the one black-wash the depth language allows — it sits above
+   every palette because it dims the page, it is not part of it. */
+.app-dialog::backdrop { background: rgb(3 5 16 / .55); }
+
+.dialog-top { display: flex; justify-content: space-between; margin-bottom: var(--s-5); }
+
+.app-dialog h2 { margin: var(--s-2) 0; font-size: var(--text-2xl); letter-spacing: -.02em; }
+
+.dialog-description { font-size: var(--text-sm); line-height: 1.6; color: var(--muted); margin: 0 0 var(--s-5); }
+
+.preset-chip.active { background: var(--accent-subtle); border-color: var(--accent-strong); color: var(--accent-strong); }
+
+.dialog-actions { display: flex; justify-content: flex-end; gap: var(--s-2); margin-top: var(--s-6); }
+
+.sr-only { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important; }
+
+.surface { border-radius: var(--radius); }
+
+.surface-heading { padding: 16px 16px 11px; }
+
+.surface-heading h2 { font-size: 14px; margin: 4px 0 0; }
+
+.view-title-row { margin: 2px 0 18px; }
+
+.work-launch-item > .icon:first-child { width: 17px; height: 17px; color: var(--accent-strong); }
+
+.work-launch-item > .icon:last-child { width: 12px; height: 12px; color: var(--faint); }
+
+.entity-dialog .dialog-top { margin-bottom: 12px; }
+
+.entity-dialog textarea.dialog-input {
+  display: block; min-height: 108px; max-height: 230px;
+  resize: vertical; line-height: 1.6;
+}
+
+.entity-dialog select.dialog-input { appearance: auto; }
+
+.entity-dialog .dialog-actions { border-top: 1px solid var(--stroke-soft); padding-top: 15px; margin-top: 19px; }
+
+.field-error { margin: 12px 0 0; }
+
+.appearance-option .icon { width: 13px; height: 13px; margin-left: auto; color: var(--accent-strong); }
+
+.inline-notice { margin: 0 0 var(--s-3); padding: var(--s-2) var(--s-3); }
+
+.size-choice.selected { border-color: var(--accent-strong); box-shadow: 0 0 0 1px var(--accent-strong); }
+
+.view-title-row { margin: 0 0 20px; gap: 20px; align-items: flex-start; }
+
+.view-title-row p { margin: 3px 0 0; max-width: 62ch; font-size: var(--text-md); line-height: 1.5; color: var(--muted); }
+
+
+/* Controls. */
+.button {
+  min-height: var(--control); padding: 0 12px; gap: 7px; border-radius: var(--radius);
+  font-size: var(--text-sm); font-weight: 560; line-height: 1;
+  box-shadow: none; transition: background .14s var(--ease), border-color .14s var(--ease), filter .14s var(--ease);
+}
+
+.button:hover:not(:disabled) { transform: none; filter: none; }
+
+.button:active:not(:disabled) { filter: brightness(.96); }
+
+.button .icon { width: 14px; height: 14px; }
+
+.button-small, .view-title-row .button { min-height: var(--control); padding: 0 12px; border-radius: var(--radius); font-size: var(--text-sm); }
+
+.button-primary { box-shadow: 0 1px 0 rgba(255, 255, 255, .12) inset; }
+
+.button-primary:hover:not(:disabled) { filter: brightness(1.08); }
+
+.button-soft { background: var(--surface); border-color: var(--stroke); }
+
+.button:disabled { opacity: .5; }
+
+.icon-button { width: var(--control); height: var(--control); border-radius: var(--radius); }
+
+.icon-button .icon { width: 16px; height: 16px; }
+
+.icon-button.danger:hover { color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+
+.dialog-input:hover, select:hover { border-color: color-mix(in srgb, var(--faint) 60%, var(--stroke)); }
+
+.dialog-input:focus, .dialog-input:focus-visible, select:focus-visible {
+  outline: 0; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.field-label { font-size: var(--text-xs); font-weight: 560; color: var(--muted); }
+
+.field-help { font-size: var(--text-xs); color: var(--faint); }
+
+.field-error { font-size: var(--text-sm); }
+
+.text-action .icon { width: 13px; height: 13px; }
+
+
+/* Panels. */
+.surface { border-radius: var(--radius); box-shadow: none; }
+
+.surface-heading { padding: 14px 16px 10px; }
+
+.surface-heading h2 { margin: 0; font-size: var(--text-md); font-weight: 620; letter-spacing: -.008em; }
+
+.empty-small { padding: var(--s-1) 0; margin: 0; font-size: var(--text-sm); color: var(--faint); }
+
+.app-dialog { border-radius: var(--radius-lg); box-shadow: var(--shadow-pop); }
+
+.dialog-description { font-size: var(--text-sm); color: var(--muted); }
+
+.dialog-symbol { display: none; }
+
+.dialog-top { justify-content: flex-end; min-height: 0; margin-bottom: -24px; }
+
+.state-chip.on { background: color-mix(in srgb, var(--good) 15%, transparent); color: var(--good); }
+
+.state-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--faint); opacity: .6; }
+
+.state-dot.on { background: var(--good); opacity: 1; }
+
+.surface .empty-small { padding-left: 16px; padding-right: 16px; }
+
+/* merged from legacy system.css (finish pass) */
+
+
+body { font-size: var(--text-md); line-height: 1.5; caret-color: var(--accent); font-variant-numeric: tabular-nums; }
+::selection { background: color-mix(in srgb, var(--accent) 24%, transparent); }
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--faint) 45%, transparent) transparent; }
+a { color: inherit; text-decoration: none; }
+h1, h2, h3 { text-wrap: balance; }
+:is(button, input, select, textarea, a, [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Page frame. */
+.view-title-row { margin: 0 0 20px; gap: 20px; align-items: flex-start; }
+.view-title-row p { margin: 3px 0 0; max-width: 62ch; font-size: var(--text-md); line-height: 1.5; color: var(--muted); }
+
+/* Controls. */
+.button {
+  min-height: var(--control); padding: 0 12px; gap: 7px; border-radius: var(--radius);
+  font-size: var(--text-sm); font-weight: 560; line-height: 1;
+  box-shadow: none; transition: background .14s var(--ease), border-color .14s var(--ease), filter .14s var(--ease);
+}
+.button:hover:not(:disabled) { transform: none; filter: none; }
+.button:active:not(:disabled) { filter: brightness(.96); }
+.button .icon { width: 14px; height: 14px; }
+.button-small, .view-title-row .button { min-height: var(--control); padding: 0 12px; border-radius: var(--radius); font-size: var(--text-sm); }
+.button-primary { box-shadow: 0 1px 0 rgba(255, 255, 255, .12) inset; }
+.button-primary:hover:not(:disabled) { filter: brightness(1.08); }
+.button-soft { background: var(--surface); border-color: var(--stroke); }
+.button:disabled { opacity: .5; }
+.icon-button { width: var(--control); height: var(--control); border-radius: var(--radius); }
+.icon-button .icon { width: 16px; height: 16px; }
+.icon-button.danger:hover { color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+.dialog-input, select.dialog-input, .chat-model-select {
+  min-height: var(--control); padding: 0 10px; border: 1px solid var(--stroke); border-radius: var(--radius);
+  background-color: var(--surface); color: var(--ink); font-size: var(--text-sm);
+  transition: border-color .14s var(--ease), box-shadow .14s var(--ease);
+}
+textarea.dialog-input { padding: 8px 10px; line-height: 1.55; }
+.dialog-input:hover, select:hover { border-color: color-mix(in srgb, var(--faint) 60%, var(--stroke)); }
+.dialog-input:focus, .dialog-input:focus-visible, select:focus-visible {
+  outline: 0; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+select {
+  appearance: none; padding-right: 28px !important; background-repeat: no-repeat !important; background-position: right 9px center !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5 5 6.5l3-3' fill='none' stroke='%238b8d94' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+}
+input[type="checkbox"]:not([role="switch"]) { accent-color: var(--accent); }
+input[role="switch"] {
+  appearance: none; position: relative; flex: none; width: 30px; height: 18px; margin: 0; border-radius: var(--radius-pill); cursor: pointer;
+  background: color-mix(in srgb, var(--faint) 38%, transparent); transition: background .16s var(--ease);
+}
+input[role="switch"]::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
+  background: #fff; box-shadow: var(--shadow-lift); transition: transform var(--dur) var(--ease);
+}
+input[role="switch"]:checked { background: var(--accent); }
+input[role="switch"]:checked::after { transform: translateX(12px); }
+input[role="switch"]:disabled { opacity: .5; cursor: not-allowed; }
+.field-label { font-size: var(--text-xs); font-weight: 560; color: var(--muted); }
+.field-help { font-size: var(--text-xs); color: var(--faint); }
+.field-error { font-size: var(--text-sm); }
+.text-action .icon { width: 13px; height: 13px; }
+
+/* Panels. */
+.surface { border-radius: var(--radius-lg); box-shadow: none; }
+.surface-heading { padding: 14px 16px 10px; }
+.surface-heading h2 { margin: 0; font-size: var(--text-md); font-weight: 620; letter-spacing: -.008em; }
+.empty-small { padding: var(--s-1) 0; margin: 0; font-size: var(--text-sm); color: var(--faint); }
+.app-dialog { border-radius: var(--radius-lg); box-shadow: var(--shadow-pop); }
+.dialog-description { font-size: var(--text-sm); color: var(--muted); }
+.dialog-symbol { display: none; }
+.dialog-top { justify-content: flex-end; min-height: 0; margin-bottom: -24px; }
+.directory-row.selected { background: color-mix(in srgb, var(--ink) 7%, transparent); box-shadow: none; }
+.directory-view > .surface.directory-detail:has(> .directory-row, > .empty-small) { padding: 6px; }
+.directory-detail > h2, .detail-head h2 { margin: 0; font-size: var(--text-xl); font-weight: 640; letter-spacing: -.018em; line-height: 1.3; }
+.detail-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.detail-head > div:first-child { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.detail-head .directory-actions { margin: 0; gap: 6px; align-items: center; }
+.state-chip { flex: none; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--faint) 16%, transparent); color: var(--muted); font-size: var(--text-xs); font-weight: 560; }
+.state-chip.on { background: color-mix(in srgb, var(--good) 15%, transparent); color: var(--good); }
+.state-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--faint); opacity: .6; }
+.state-dot.on { background: var(--good); opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; }}
+.directory-row .icon-button { color: var(--faint); opacity: 0; transition: opacity .12s; }
+.directory-row:hover .icon-button, .directory-row .icon-button:focus-visible { opacity: 1; }
+.connector-foot .button-primary { background: var(--surface); color: var(--ink); border-color: var(--stroke); box-shadow: none; }
+.connector-foot .button-primary:hover:not(:disabled) { background: var(--surface-hover); filter: none; }
+.surface .empty-small { padding-left: 16px; padding-right: 16px; }
+.directory-detail > .empty-small, .directory-list-content > .empty-small, .settings-group .empty-small { padding-left: 0; padding-right: 0; }
+/* Chat empty state restyled in chat.css (T2). */
+.tool-group-title { grid-column: 1 / -1; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--stroke-soft); font-size: var(--text-xs); font-weight: 600; color: var(--muted); }
+/* Bot faces: the seven drawings share these class names, so they are painted once.
+ * --bot-primary/--bot-accent arrive inline from bot-face.tsx; without the group
+ * rule below every part falls back to black and the color picker does nothing. */
+.bot-face { --bot-soft: color-mix(in srgb, var(--bot-primary) 14%, #fff); flex: none; display: inline-grid; place-items: center; }
+.bot-face svg { display: block; width: 100%; height: 100%; }
+.bot-face .line,
+.bot-face .line-thin,
+.bot-face .soft-line,
+.bot-face .orbit-line {
+  fill: none; stroke: var(--bot-primary); stroke-linecap: round; stroke-linejoin: round;
+}
+.bot-face .line { stroke-width: 2.7; }
+.bot-face .line-thin { stroke-width: 2.25; }
+.bot-face .soft-line { fill: var(--bot-soft); stroke-width: 2.7; }
+.bot-face .orbit-line { stroke-width: 2.5; opacity: .72; }
+.bot-face .accent-line { stroke: var(--bot-accent); stroke-width: 3; }
+.bot-face .accent { fill: var(--bot-accent); }
+.bot-face .white { fill: #fff; }
+.bot-icon-choice.selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+/* ------------------------------------------------------------------ *
+ * Overflow veil. The shell marks ellipsising labels whose text is wider
+ * than their clip box (.text-overflowing, see shell.tsx). A fade into the
+ * surface reads as "continues" where a hard cut reads as "broken".
+ * ------------------------------------------------------------------ */
+
+.text-overflowing { position: relative; }
+.text-overflowing::after {
+  content: "";
+  position: absolute; inset-block: 0; right: 0; width: var(--s-5);
+  background: linear-gradient(to right, transparent, var(--veil, transparent));
+  pointer-events: none;
+}
+.sidebar .text-overflowing { --veil: var(--side); }
+.editor-file-name .text-overflowing { --veil: var(--surface); }
+/* ------------------------------------------------------------------ *
+ * Shared components — the token world (from the retired system.css pass).
+ * Controls: one height, one radius, flat. Machine labels: mono.
+ * ------------------------------------------------------------------ */
+
+.button {
+  display: inline-flex; gap: var(--s-2); align-items: center; justify-content: center;
+  min-height: var(--control); padding: 0 var(--s-3);
+  border: 1px solid var(--stroke); border-radius: var(--radius);
+  background: var(--surface); color: var(--ink);
+  font-size: var(--text-sm); font-weight: var(--w-label); line-height: 1;
+  white-space: nowrap;
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.button:hover:not(:disabled) { background: var(--surface-hover); }
+.button:active:not(:disabled) { filter: brightness(.97); }
+.button:disabled { opacity: .5; }
+.button .icon { width: var(--s-4); height: var(--s-4); }
+.button-small, .view-title-row .button { min-height: var(--control); padding: 0 var(--s-3); border-radius: var(--radius); font-size: var(--text-sm); }
+.button-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-on); }
+.button-primary:hover:not(:disabled) { background: var(--accent-strong); border-color: var(--accent-strong); }
+.button-soft { background: var(--surface); border-color: var(--stroke); color: var(--ink); }
+.icon-button {
+  display: grid; place-items: center; flex: none;
+  width: var(--control); height: var(--control);
+  border: 0; border-radius: var(--radius);
+  background: transparent; color: var(--muted);
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.icon-button:hover { background: var(--surface-hover); color: var(--ink); }
+.icon-button .icon { width: var(--s-4); height: var(--s-4); }
+.icon-button.danger:hover { color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+.ghost-icon {
+  display: grid; place-items: center;
+  width: var(--control-sm); height: var(--control-sm);
+  border: 0; border-radius: var(--radius);
+  background: transparent; color: var(--faint);
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.ghost-icon:hover { background: var(--surface-hover); color: var(--ink); }
+.ghost-icon .icon { width: var(--s-4); height: var(--s-4); }
+
+/* Page frame: title + one-line description, flat. */
+.view-title-row { margin: 0 0 var(--s-5); display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-5); }
+.view-title-row h1 { margin: 0; font-size: var(--text-2xl); font-weight: var(--w-heading); letter-spacing: -.02em; line-height: 1.25; }
+.view-title-row p { margin: var(--s-1) 0 0; max-width: 62ch; font-size: var(--text-sm); line-height: 1.5; color: var(--muted); }
+
+/* Fields. */
+.field-label { font-size: var(--text-xs); font-weight: var(--w-label); color: var(--muted); }
+.field-help { font-size: var(--text-xs); line-height: 1.5; color: var(--faint); }
+.field-error { margin: var(--s-3) 0 0; font-size: var(--text-sm); color: var(--bad); }
+.empty-small { margin: 0; padding: var(--s-1) 0; font-size: var(--text-sm); color: var(--faint); }
+/* ------------------------------------------------------------------ *
+ * Shared list row — the workhorse of every panel (Bots, Automations,
+ * Documents, Dashboards, Memory, Files). Flat and dense: one line of
+ * reading type, one line of mono machine fact. Hover and selection are
+ * tonal; icons live until hover, like the sidebar's rows.
+ * ------------------------------------------------------------------ */
+
+.list-row {
+  display: flex; align-items: center; gap: var(--s-3);
+  min-height: var(--control); padding: var(--s-2) var(--s-3);
+  border: 0; border-radius: var(--radius);
+  background: transparent; color: var(--ink);
+  text-align: left; text-decoration: none; font-size: var(--text-sm);
+  transition: background var(--dur-fast) var(--ease);
+}
+.list-row:hover { background: var(--surface-hover); }
+.list-row.selected { background: var(--accent-subtle); }
+.list-row > :first-child { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.list-row small {
+  color: var(--faint);
+  font: var(--w-body) var(--text-2xs)/1.5 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.list-row .icon-button { color: var(--faint); opacity: 0; transition: opacity var(--dur-fast) var(--ease); }
+.list-row:hover .icon-button, .list-row .icon-button:focus-visible { opacity: 1; }
+
+/* Panel head: a hairline band so a titled surface reads authored, not default. */
+.surface-heading {
+  padding: var(--s-3) var(--s-4);
+  border-bottom: 1px solid var(--stroke-soft);
+  font-size: var(--text-sm);
+}
+.surface-heading h2 {
+  margin: 0;
+  font-size: var(--text-sm); font-weight: var(--w-label); letter-spacing: 0; line-height: 1.4;
+}
+
+/* The quiet centre of an empty panel: one line, no decoration. */
+.panel-empty {
+  margin: 0; padding: var(--s-8) var(--s-4);
+  font-size: var(--text-sm); color: var(--faint); text-align: center;
+}

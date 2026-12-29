@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128" role="img" aria-label="It Support AI agent bot icon">
+<title>It Support AI agent bot icon</title>
+<style>
+.line { fill: none; stroke: var(--bot-primary, #3C62C9); stroke-width: 2.7; stroke-linecap: round; stroke-linejoin: round; }
+.line-thin { fill: none; stroke: var(--bot-primary, #3C62C9); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.soft-line { fill: var(--bot-soft, #EAF0FF); stroke: var(--bot-primary, #3C62C9); stroke-width: 2.7; stroke-linecap: round; stroke-linejoin: round; }
+.accent { fill: var(--bot-accent, #10B5A5); }
+.accent-line { fill: none; stroke: var(--bot-accent, #10B5A5); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.white { fill: #fff; }
+</style>
+<!-- Support: robot helpdesk headset, terminal, lifesaver, system gear -->
+<path class="line" d="M32 13.5V9.3"/><circle class="accent" cx="32" cy="7" r="3.2"/>
+<!-- help ring behind the main bot -->
+<circle cx="12.2" cy="48.5" r="8.3" class="soft-line"/>
+<path d="M9.1 41L10.7 45.4M16.5 42.9L13.9 45.4M9.2 56L10.9 51.5M16.8 54L13.9 51.4" class="accent-line"/>
+<circle cx="12.2" cy="48.5" r="3.25" class="soft-line"/>
+<!-- chest under laptop -->
+<path class="soft-line" d="M16 56V52C16 45.8 21 42 27 42H37C43 42 48 45.8 48 52V56Z"/>
+<rect class="accent" x="28" y="44.7" width="8" height="3" rx="1.5"/>
+<!-- headset and face -->
+<rect x="11.5" y="23.8" width="8" height="12" rx="3.6" class="soft-line"/>
+<rect x="44.5" y="23.8" width="8" height="12" rx="3.6" class="soft-line"/>
+<rect x="17" y="13" width="30" height="29" rx="11.6" class="soft-line"/>
+<path class="line-thin" d="M24 20Q32 16.3 40 20"/>
+<ellipse cx="25.9" cy="27" rx="3.8" ry="4.1" class="accent"/>
+<ellipse cx="38.1" cy="27" rx="3.8" ry="4.1" class="accent"/>
+<circle cx="24.9" cy="25.8" r="1.15" class="white"/>
+<circle cx="37.1" cy="25.8" r="1.15" class="white"/>
+<path class="line-thin" d="M28.7 34Q32 37 35.3 34"/>
+<!-- microphone boom -->
+<path class="line-thin" d="M47.6 31.8Q47 36.5 40.8 37.1"/>
+<rect class="accent" x="38.5" y="35.1" width="5" height="3.6" rx="1.8"/>
+<!-- laptop terminal in foreground -->
+<rect x="16.8" y="45.2" width="31.2" height="14" rx="2.8" class="soft-line"/>
+<path class="line-thin" d="M24 49.4L28.5 52.5L24 55.6M32 55.6H37.4"/>
+<path class="line" d="M14.8 59.9H48.8"/>
+<!-- support gear right, strongly recognizable teeth -->
+<path d="M49.4 45.3L52.1 45.3L53 47.5L55 48.3L57.2 47.4L59.2 49.3L58.3 51.5L59.1 53.5L61.2 54.3L61.2 57.1L58.9 58L58.1 59.7L59 61.7L57.1 63L54.9 62.3L53 63.1L51.9 64L49.5 63L49 61L47.4 60.1L45.2 61L43.2 59.1L44 56.9L43.2 54.9L41.2 54L41.2 51.3L43.4 50.5L44.2 48.5L43.5 46.4L45.4 44.6L47.5 45.5Z" transform="translate(-2.8 -4.3) scale(0.97)" class="soft-line"/>
+<circle cx="48.2" cy="48.5" r="3.1" class="accent"/>
+
+</svg>

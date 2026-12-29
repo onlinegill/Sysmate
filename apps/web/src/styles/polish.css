@@ -1,0 +1,855 @@
+/*
+ * polish — a light finish layer over the surfaces. Loaded last, tokens only.
+ *
+ * It does not move layout or override a page's rules wholesale; it raises the
+ * shared craft: crisper type, calmer placeholders, one focus language, and
+ * forms that read like authored instruments rather than plain controls.
+ */
+
+/* Crisp type at any size. */
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+body { letter-spacing: 0; }
+
+/* One placeholder tone across every control: quiet but legible. --muted keeps hint text at
+   AA (4.5:1) on every palette's paper and surfaces; --faint does not. */
+.dialog-input::placeholder,
+.composer-input::placeholder,
+.todo-input::placeholder,
+.ask-input::placeholder,
+.document-title-input::placeholder,
+.document-body::placeholder,
+.widget-title-input::placeholder,
+.chat-composer #chat-input::placeholder,
+.login-card input::placeholder,
+.sidebar-search::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* Fields: the label sits close to its control, aligned to its type. */
+.field-label {
+  display: block;
+  margin-bottom: var(--s-1);
+  letter-spacing: .005em;
+}
+.settings-row .field-label,
+.login-card .field-label { margin-bottom: 0; }
+
+/* Single-line controls: vertically centred text, a token caret, calm weight. */
+.dialog-input {
+  caret-color: var(--accent);
+  font-weight: var(--w-body);
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+/* A credential is a machine fact: keep it in mono, like the other facts. */
+.dialog-input[type="password"] { font-family: var(--font-mono); }
+textarea.dialog-input { line-height: 1.6; }
+select.dialog-input { cursor: pointer; }
+
+/* Buttons: crisp glyphs, close-set labels. */
+.button { letter-spacing: -.002em; }
+
+/* Dialog heads: a calmer title and a grounded action rail. */
+.app-dialog { box-shadow: var(--shadow-pop); }
+.app-dialog h2 { letter-spacing: -.02em; }
+
+/* ------------------------------------------------------------------ *
+ * Sign-in sheet: the product's paper, one step quieter.
+ * ------------------------------------------------------------------ */
+
+.login-card h1 { letter-spacing: -.025em; }
+.login-description { max-width: 34ch; }
+.login-submit { min-height: calc(var(--control) + 4px); }
+
+/* ------------------------------------------------------------------ *
+ * Roster editors (bot/team): grouped fields with section titles.
+ * ------------------------------------------------------------------ */
+
+.editor-section-title {
+  margin: var(--s-2) 0 0;
+  font: var(--w-label) var(--text-2xs)/1.2 var(--font-mono);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.directory-form > .editor-section-title { margin-top: var(--s-5); }
+.directory-form > .editor-section-title:first-child { margin-top: 0; }
+
+/* ------------------------------------------------------------------ *
+ * Sidebar places: compact cards (icon over label) instead of full-width rows.
+ * Two columns cut the "Places" block roughly in half, so the Teams/Bots/Sessions
+ * lists sit higher and the bot names are reachable without scrolling. The tiles
+ * stay comfortably tappable on a phone.
+ * ------------------------------------------------------------------ */
+
+.main-nav {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-1);
+}
+.nav-item {
+  min-height: 46px;
+  flex-direction: column;
+  gap: 3px;
+  padding: var(--s-2) var(--s-1);
+  justify-content: center;
+  text-align: center;
+}
+.nav-item .icon { width: 17px; height: 17px; }
+.nav-item span {
+  font-size: var(--text-2xs);
+  line-height: 1.15;
+  font-weight: var(--w-support);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nav-item.active span { color: inherit; }
+
+/* Phones: the drawer is narrower (86vw); tiles keep a solid touch target and the
+   labels never wrap to two lines. */
+@media (max-width: 480px) {
+  .nav-item { min-height: 44px; }
+}
+
+/* ------------------------------------------------------------------ *
+ * Collapsible sidebars (left nav + chat work panel) to reclaim space.
+ * ------------------------------------------------------------------ */
+
+.desktop-only { display: none; }
+@media (min-width: 761px) {
+  .desktop-only { display: grid; }
+}
+
+/* Collapsed left sidebar: the column folds away and the work area takes over.
+   Keep this desktop-only so a saved collapse never hides the phone drawer. */
+@media (min-width: 761px) {
+  .app-shell.sidebar-collapsed .sidebar {
+    width: 0;
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+    border-right: 0;
+  }
+}
+.sidebar-reopen {
+  position: fixed;
+  left: var(--s-2);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+  background: var(--surface);
+  border: 1px solid var(--stroke);
+  color: var(--muted);
+  box-shadow: var(--shadow-lift);
+}
+.sidebar-reopen:hover { color: var(--ink); }
+
+/* Default chevron points right; flip it to point left. */
+.icon-flip-left { transform: rotate(180deg); }
+
+/* ------------------------------------------------------------------ *
+ * Places as top-bar icon buttons (the sidebar's old nav row). This frees
+ * the whole sidebar height for the Teams/Bots/Sessions lists.
+ * ------------------------------------------------------------------ */
+
+:root { --placebar-h: 0px; }
+/* The nav tabs now live inside the top bar. The group grows to fill the whole
+   gap (the textual breadcrumb is hidden on desktop so every tab stays visible
+   without scrolling). */
+.topbar-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0 var(--s-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.topbar-nav::-webkit-scrollbar { display: none; }
+/* On desktop there is room for every tab when the breadcrumb text is hidden; the
+   active tab itself already shows the current page. */
+@media (min-width: 761px) {
+  .topbar-left .breadcrumb-root,
+  .topbar-left .breadcrumb-chevron,
+  .topbar-left .breadcrumb-current { display: none; }
+}
+.placebar-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  white-space: nowrap;
+  flex: none;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.placebar-item { color: var(--muted); }
+.placebar-item .icon { width: 18px; height: 18px; flex: none; color: var(--icon-tint, var(--muted)); }
+.placebar-item:hover {
+  background: color-mix(in srgb, var(--icon-tint, var(--muted)) 12%, transparent);
+  color: var(--ink);
+}
+.placebar-item.active {
+  background: color-mix(in srgb, var(--icon-tint, var(--muted)) 20%, transparent);
+  color: var(--ink);
+}
+.placebar-item.active .icon { color: var(--icon-tint, var(--muted)); }
+.placebar-item span { font-size: var(--text-sm); font-weight: var(--w-label); }
+/* A little short of room: the same labels, packed closer. */
+.topbar-nav.tight { gap: 0; }
+.topbar-nav.tight .placebar-item { padding: 0 7px; gap: 5px; }
+.topbar-nav.tight .placebar-item span { font-size: var(--text-xs); }
+/* Tabs that do not fit go into the More menu instead of losing their labels. */
+.placebar-item.overflowed { display: none; }
+.topbar-more { position: relative; flex: none; }
+.more-button { border: 0; background: transparent; cursor: pointer; font: inherit; }
+.more-button .more-chevron { width: 14px; height: 14px; transform: rotate(90deg); color: var(--muted); }
+/* The menu carries two names: the folded current place (desktop, which hides the
+   breadcrumb) and the plain count. Exactly one shows per breakpoint. */
+.more-current, .more-count { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.topbar-more.has-current .more-count { display: none; }
+/* Phones already name the page in the breadcrumb beside the menu button. */
+@media (max-width: 760px) {
+  .topbar-more .more-current { display: none; }
+  .topbar-more.has-current .more-count { display: inline-flex; }
+}
+/* The base chevron points right (›); +90° points it up, so the open menu sits below. */
+.topbar-more .more-button[aria-expanded="true"] .more-chevron { transform: rotate(-90deg); }
+.topbar-more-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 60;
+  display: grid;
+  gap: 2px;
+  min-width: 200px;
+  padding: var(--s-1);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+}
+.topbar-more-menu .placebar-item { justify-content: flex-start; width: 100%; }
+/* New session / New Bot sit in the top bar as nav-sized cards, tinted to still
+   read as actions. */
+.topbar-action { border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--stroke)); }
+.topbar-action .icon { color: var(--accent) !important; }
+.topbar-action:hover { background: var(--accent-subtle); color: var(--ink); border-color: var(--accent); }
+
+@media (max-width: 760px) {
+  /* The page name keeps its own room; the tabs scroll beside it instead of under it. */
+  .topbar-left { flex: none; }
+  .topbar-left .breadcrumb-current { white-space: nowrap; }
+  .topbar-nav { margin: 0 var(--s-1); }
+  .placebar-item { height: 32px; padding: 0 9px; gap: 5px; }
+  .placebar-item .icon { width: 17px; height: 17px; }
+  .placebar-item span { font-size: var(--text-xs); }
+}
+
+/* Tinted icons: fast actions on Home and the sidebar's list rows share the
+   placebar's per-item hue, set inline as --icon-tint. */
+.quick .icon { color: var(--icon-tint, var(--muted)); }
+.quick:hover { background: color-mix(in srgb, var(--icon-tint, var(--muted)) 12%, transparent); }
+.sidebar-session .icon { color: var(--icon-tint, var(--faint)); }
+.settings-link .icon { color: var(--icon-tint, var(--muted)); }
+
+/* ------------------------------------------------------------------ *
+ * Automation-run transcripts open collapsed: a header card, not the whole run.
+ * Bot/team conversations keep the full thread.
+ * ------------------------------------------------------------------ */
+
+.automation-panel {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-5);
+  margin: var(--s-6) auto;
+  width: min(100%, var(--thread-max, var(--reading)));
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.automation-panel-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--control);
+  height: var(--control);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent-strong);
+}
+.automation-panel-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.automation-panel-main strong { font-size: var(--text-md); font-weight: var(--w-label); }
+.automation-panel-main small { font-size: var(--text-xs); color: var(--faint); }
+.automation-panel-main p {
+  margin: var(--s-1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+  line-height: 1.5;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.automation-collapse { align-self: center; margin-top: var(--s-4); }
+
+/* Bot detail: the header row carries the identity (left) and Edit (right), so the
+   edit control is at the top instead of buried in the bottom actions. */
+.bot-detail-head { flex-wrap: wrap; }
+.bot-detail-identity { flex: 1; min-width: 0; }
+.bot-detail-actions { margin-left: auto; }
+
+/* Script tools editor. */
+.script-editor { font: var(--w-body) var(--text-xs)/1.6 var(--font-mono); }
+.script-test-output {
+  margin: var(--s-3) 0 0;
+  padding: var(--s-3);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  background: var(--terminal);
+  color: var(--terminal-text);
+  font: var(--w-body) var(--text-xs)/1.6 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 260px;
+  overflow: auto;
+}
+
+/* ------------------------------------------------------------------ *
+ * Resolved tool-call cards (auto/approved/denied/expired) go compact:
+ * one tight row instead of a big padded block. Pending approvals keep the
+ * full card with their action buttons.
+ * ------------------------------------------------------------------ */
+
+.approval-card:not([data-status="pending"]) {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+}
+.approval-card:not([data-status="pending"]) .approval-head {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-sm);
+  gap: var(--s-2);
+}
+.approval-card:not([data-status="pending"]) .approval-head strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+}
+.approval-card:not([data-status="pending"]) .approval-icon {
+  width: var(--control-sm);
+  height: var(--control-sm);
+}
+.approval-card:not([data-status="pending"]) .approval-detail {
+  margin: 0;
+  padding: 0;
+  max-height: none;
+  border: 0;
+  background: transparent;
+  font: var(--w-body) var(--text-xs)/1.4 var(--font-mono);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: none;
+  min-width: 0;
+  max-width: 40%;
+}
+.approval-card:not([data-status="pending"]) .approval-result {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  flex: none;
+}
+.approval-card:not([data-status="pending"]) .approval-result::before { margin-right: var(--s-1); }
+
+/* Grouped resolved tool calls: one collapsed row, expand to reveal each call. */
+.approval-group { padding: 0; }
+.approval-group-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  padding: var(--s-2) var(--s-3);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.approval-group-toggle strong {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--w-support);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.approval-group-toggle .icon { flex: none; color: var(--muted); }
+.approval-group-body { border-top: 1px solid var(--stroke-soft); }
+.approval-group-row {
+  display: grid;
+  gap: 2px;
+  padding: var(--s-2) var(--s-3);
+  border-top: 1px solid var(--stroke-soft);
+}
+.approval-group-row:first-child { border-top: 0; }
+.approval-group-row strong { font-size: var(--text-xs); color: var(--muted); }
+.approval-group-row .approval-detail {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-height: none;
+  font: var(--w-body) var(--text-xs)/1.5 var(--font-mono);
+  color: var(--muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------------ *
+ * Edit forms (automations, watches, hooks, bots, teams, goals, scripts, MCP, skills).
+ * Proximity carries the structure: a label sits tight on its own control, and fields
+ * are clearly apart from each other, so the eye reads pairs instead of a stack of
+ * evenly spaced lines. Short controls stop stretching across the whole panel.
+ * ------------------------------------------------------------------ */
+
+:is(.directory-form, .skill-form, .goal-editor, .goal-note) { gap: 0; }
+:is(.directory-form, .skill-form, .goal-editor, .goal-note) > * + * { margin-top: var(--s-4); }
+:is(.directory-form, .skill-form, .goal-editor, .goal-note) > .field-label {
+  margin-bottom: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--w-label);
+  color: var(--ink);
+}
+:is(.directory-form, .skill-form, .goal-editor, .goal-note) > .field-label + * { margin-top: 6px; }
+:is(.directory-form, .skill-form, .goal-editor, .goal-note) > * + .field-help { margin-top: 6px; }
+:is(.directory-form, .skill-form, .goal-editor, .goal-note) > .field-error { margin-top: var(--s-3); }
+:is(.directory-form, .skill-form, .goal-editor, .goal-note) > h2 { margin: 0; }
+:is(.directory-form, .skill-form, .goal-editor, .goal-note) > h2 + * { margin-top: var(--s-5); }
+:is(.directory-form, .skill-form) > .editor-section-title { margin-top: var(--s-8); }
+:is(.directory-form, .skill-form) > .editor-section-title:first-child,
+:is(.directory-form, .skill-form) > h2 + .editor-section-title { margin-top: var(--s-2); }
+:is(.directory-form, .skill-form) > .editor-section-title + * { margin-top: var(--s-3); }
+
+/* The action rail closes the form: one hairline above it, primary action last. */
+:is(.directory-form, .skill-form) > :is(.dialog-actions, .settings-actions) {
+  margin-top: var(--s-6);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--stroke-soft);
+}
+.goal-note > .settings-actions, .goal-note > .dialog-actions { margin-top: var(--s-2); }
+
+/* A time, a date, a time zone or a short choice has no use for the full width. */
+:is(.directory-form, .skill-form, .goal-editor) > :is(select.dialog-input, input[type="time"], input[type="date"], input[type="datetime-local"], #routine-zone, #goal-due) {
+  width: 100%;
+  max-width: 360px;
+}
+
+/* ------------------------------------------------------------------ *
+ * Craft layer — Linear/Vercel-grade density on Sysmate's warm-paper world.
+ *
+ * Nothing here moves a layout, renames a class, or changes a route. It
+ * raises the shared signals Linear is loved for: buttons that feel solid,
+ * surfaces that sit at a measured depth, inputs that glow only when they
+ * are the active tool, and one consistent focus language everywhere.
+ * Tokens only; reduced-motion turns the lifts off.
+ * ------------------------------------------------------------------ */
+
+/* Buttons read as weight first: the primary is a solid object with a light
+   top edge, the soft button is a hairline plate that brightens on hover. */
+.button-primary {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--accent-on) 22%, transparent),
+    0 1px 2px rgb(18 20 24 / .10);
+  transition: background var(--dur-fast) var(--ease), filter var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.button-primary:hover:not(:disabled) { filter: brightness(1.06); }
+.button-primary:active:not(:disabled) { transform: translateY(1px); filter: brightness(.97); }
+.button-soft {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 4%, transparent);
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.button-soft:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: color-mix(in srgb, var(--faint) 55%, var(--stroke));
+}
+.button-soft:active:not(:disabled) { transform: translateY(1px); }
+
+/* Inputs glow only when active: a calm well that deepens under the eye. */
+.dialog-input, select.dialog-input {
+  background-color: var(--surface);
+  transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+.dialog-input:hover, select.dialog-input:hover { background-color: var(--surface-alt); }
+.dialog-input:focus, .dialog-input:focus-visible, select.dialog-input:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-subtle);
+  background-color: var(--surface);
+}
+
+/* Cards and panels sit at a measured depth: hairline plus a breath of shadow
+   that only appears when you lean on them. */
+.surface, .host-column, .automation-panel {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 3%, transparent);
+}
+#bots-view .directory-detail > .directory-row {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 3%, transparent);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+#bots-view .directory-detail > .directory-row:hover {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--stroke));
+  box-shadow: var(--shadow-lift), inset 0 1px 0 color-mix(in srgb, var(--ink) 3%, transparent);
+}
+
+/* Chat is the product: the composer floats one step, user words read as a
+   bubble with a hairline, and the thread's code stays a dark well. */
+.chat-composer {
+  box-shadow:
+    0 1px 2px rgb(18 20 24 / .06),
+    inset 0 1px 0 color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.chat-message-user .chat-message-content {
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--stroke));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent-on) 10%, transparent);
+}
+.chat-message-avatar {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+/* The sidebar stays quiet until you look: hover is warm, the open row owns
+   an inset bar, and search lights its border when it is the active tool. */
+.sidebar-search-wrap { transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); }
+.sidebar-search-wrap:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-subtle);
+}
+.sidebar-session:hover, .bot-row:hover, .chat-row:hover {
+  background: var(--surface-hover);
+}
+
+/* Chrome stays legible at a glance: the top bar is a sheet over the page,
+   and its status dot keeps a quiet halo while it is live. */
+.topbar {
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--ink) 4%, transparent),
+    0 1px 2px rgb(18 20 24 / .04);
+}
+.status-badge {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 3%, transparent);
+}
+
+/* Dialogs and floating layers draw the eye: pop elevation with a light edge. */
+.app-dialog, .ctx-menu, .appearance-menu, .topbar-more-menu {
+  box-shadow:
+    var(--shadow-pop),
+    inset 0 1px 0 color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+/* Empty rooms: one quiet line, centered, never a box fighting the page. */
+.panel-empty, .empty-state {
+  color: var(--faint);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+.panel-empty strong, .empty-state strong { color: var(--muted); }
+
+/* Type: headings hold a tight, confident line; body measure stays calm. */
+.view-title-row h1, .settings-detail h1, .login-card h1, .chat-empty h2 {
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+.chat-message-markdown p, .dialog-description, .login-description {
+  max-width: var(--reading);
+  line-height: 1.65;
+}
+
+/* Browser surfaces carry the system too: caret, anchor underlines, numerals. */
+a { text-underline-offset: 3px; }
+.chat-message-markdown a { text-decoration-thickness: 1px; }
+button, input, select, textarea { caret-color: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .button-primary, .button-soft, .dialog-input, select.dialog-input,
+  .sidebar-search-wrap, #bots-view .directory-detail > .directory-row {
+    transition: none;
+  }
+  .button-primary:active:not(:disabled),
+  .button-soft:active:not(:disabled) { transform: none; }
+}
+
+/* Phones keep the top tabs beside the page name: the strip scrolls sideways,
+   and a trailing fade says there is more to the right instead of cutting a
+   label in half. The drawer stays an alternative, not the only way. */
+@media (max-width: 760px) {
+  /* Only a strip that really spills fades at its end; a fitted strip hides nothing. */
+  .topbar-nav.scrollable {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--s-10)), transparent 100%);
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--s-10)), transparent 100%);
+  }
+  .topbar-left { flex: none; }
+}
+
+/* Shared page headers: make the current workspace unmistakable before the
+   user reaches the controls, while keeping the Dispatch Board's ruled rhythm. */
+.view-title-row {
+  padding-bottom: var(--s-4);
+  border-bottom: 1px solid var(--stroke-soft);
+  margin-bottom: var(--s-6);
+}
+
+.view-title-row h1 {
+  font-size: calc(var(--text-2xl) + var(--s-1));
+  line-height: 1.12;
+}
+
+.view-title-row p {
+  font-size: var(--text-md);
+  line-height: 1.55;
+}
+
+@media (max-width: 480px) {
+  /* Titles and their buttons share a row on desktop; below 480 the button drops
+     to its own line so the row never pushes past the screen. */
+  .view-title-row { flex-wrap: wrap; margin-bottom: var(--s-4); }
+  .view-title-row h1 { font-size: calc(var(--text-xl) + var(--s-1)); }
+}
+
+/* Phone thumbs: quiet controls a thumb can really press. Only sizes grow, so no
+   layout rewrite — the segmented switches and the small heading-icon buttons
+   reach a 32px floor from a 26px desktop look. */
+@media (max-width: 640px) {
+  .surface-switch-tab, .profile-switch-tab { height: var(--control); }
+  .surface-switch, .profile-switch { padding: 3px; gap: 3px; }
+  .picker-heading .ghost-icon,
+  .sidebar-group-heading .ghost-icon { width: var(--control); height: var(--control); }
+}
+
+/* Phones stack the list above its detail. With nothing open, the detail is only a large
+   "Choose one" box under the list: hide it there, since the list and New already say it. */
+@media (max-width: 640px) {
+  .directory-detail:has(> .automation-detail-empty),
+  .editor-panel:has(> .editor-empty:only-child) { display: none; }
+  .directory-layout:has(.automation-detail-empty) .directory-list { max-height: none; }
+}
+
+/* Phone approvals: Allow once across the top, the other three as an even row of two and one,
+   every button a full thumb's height. */
+@media (max-width: 760px) {
+  .approval-card .approval-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
+  .approval-card .approval-actions .button { width: 100%; min-height: 44px; padding: 0 var(--s-2); justify-content: center; white-space: normal; line-height: 1.2; }
+  .approval-card .approval-actions .button-primary { order: -1; grid-column: 1 / -1; }
+  .approval-card .approval-actions .button[hidden] { display: none; }
+}
+
+/* ------------------------------------------------------------------ *
+ * Modernized global UI polish across all surfaces
+ * ------------------------------------------------------------------ */
+
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 18%, transparent) transparent; }
+
+.topbar,
+.chat-header {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.surface,
+.home-card,
+.browser-card,
+.approval-card,
+.login-card,
+.app-dialog {
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lift);
+}
+
+.app-dialog { box-shadow: var(--shadow-pop); }
+
+.chat-composer {
+  border-radius: 16px;
+  box-shadow: var(--shadow-lift);
+  transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+.chat-composer:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 70%, var(--stroke));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent), var(--shadow-lift);
+}
+
+.button,
+.chat-send-button,
+.icon-button,
+.sidebar-row,
+.nav-item {
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+
+.button-primary,
+.chat-send-button:not(:disabled) {
+  box-shadow: 0 2px 8px -2px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.button-primary:hover:not(:disabled),
+.chat-send-button:hover:not(:disabled) {
+  transform: translateY(-0.5px);
+  box-shadow: 0 4px 12px -2px color-mix(in srgb, var(--accent) 52%, transparent);
+}
+.button:active:not(:disabled),
+.chat-send-button:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.dialog-input {
+  border-radius: var(--radius);
+  transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.dialog-input:focus {
+  border-color: color-mix(in srgb, var(--accent) 75%, var(--stroke));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+  outline: none;
+}
+
+.chat-message-markdown pre {
+  border-radius: var(--radius);
+  border: 1px solid var(--stroke-soft);
+}
+.chat-message-markdown code:not(pre code) {
+  border-radius: var(--radius-sm);
+  padding: 1px 5px;
+}
+
+/* ------------------------------------------------------------------ *
+ * Chat message copy, code block header/copy, and jump-to-latest pill.
+ * Tokens only, full light/dark parity, reduced-motion safe.
+ * ------------------------------------------------------------------ */
+
+.chat-message-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.chat-msg-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--text-2xs);
+  font-weight: var(--w-support);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.chat-msg-copy .icon { width: 13px; height: 13px; }
+.chat-message:hover .chat-msg-copy,
+.chat-message:focus-within .chat-msg-copy,
+.chat-msg-copy:focus-visible { opacity: 1; }
+.chat-msg-copy:hover {
+  background: var(--surface-hover);
+  border-color: var(--stroke);
+  color: var(--ink);
+}
+@media (hover: none) {
+  .chat-msg-copy { opacity: 0.85; }
+}
+
+.chat-code-wrap {
+  margin: var(--s-3) 0;
+  border: 1px solid var(--stroke-soft);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--terminal);
+}
+.chat-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: 5px var(--s-3);
+  background: color-mix(in srgb, var(--terminal-text) 6%, var(--terminal));
+  border-bottom: 1px solid color-mix(in srgb, var(--terminal-text) 12%, transparent);
+}
+.chat-code-lang {
+  font: var(--w-support) var(--text-2xs)/1 var(--font-mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--terminal-text) 68%, transparent);
+}
+.chat-code-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border: 1px solid color-mix(in srgb, var(--terminal-text) 16%, transparent);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: color-mix(in srgb, var(--terminal-text) 82%, transparent);
+  font: var(--w-support) var(--text-2xs)/1 var(--font-ui);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.chat-code-copy .icon { width: 12px; height: 12px; }
+.chat-code-copy:hover {
+  background: color-mix(in srgb, var(--terminal-text) 12%, transparent);
+  color: var(--terminal-text);
+}
+.chat-code-wrap .chat-code-block {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.chat-composer-wrap { position: relative; }
+.chat-jump-latest {
+  position: absolute;
+  bottom: calc(100% + var(--s-2));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: var(--control-sm);
+  padding: 0 var(--s-3);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font: var(--w-support) var(--text-xs)/1 var(--font-ui);
+  box-shadow: var(--shadow-lift);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.chat-jump-latest .icon { width: 13px; height: 13px; transform: rotate(90deg); }
+.chat-jump-latest:hover {
+  background: var(--surface-hover);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--stroke));
+  transform: translateX(-50%) translateY(-1px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-msg-copy, .chat-code-copy, .chat-jump-latest { transition: none; }
+  .chat-jump-latest:hover { transform: translateX(-50%); }
+}

@@ -1,0 +1,1202 @@
+/*
+ * Chat: the Operate heart of Sysmate.
+ *
+ * A quiet paper thread — one column of messages, one avatar per side, prose held to a
+ * reading measure. No card-in-card: the thread, the approvals and the composer sit on the
+ * same ground and are separated by whitespace and hairlines. Machine facts (times, durations,
+ * token counts, model ids, commands, tool steps) are monospace with tabular figures; the
+ * model's prose stays on the reading face. The clay signal appears exactly once here: an
+ * approval that still needs you. Status is always a dot plus a word, never colour alone.
+ *
+ * Tokens only — no literal colours, radii, type steps or durations in this file.
+ */
+
+/* Chat owns the frame under the top bar (restyled in chat.css), so the generic page
+   padding and centred column never apply here. The frame rules that still belong to other
+   surfaces — .terminal-view, #browser-view — are untouched. */
+.main-content:has(> .chat-view) {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  display: flex;
+}
+
+/* ------------------------------------------------------------------ *
+ * Workspace frame
+ *
+ * The app frame (shell.css) gives every page a top bar and a padded scrolling area. Chat
+ * claims the whole viewport under the top bar so the thread scrolls inside its own column
+ * and the composer stays where the typing happens. The `--topbar` term is the shell's top
+ * bar — the one metric this page has to agree with the frame on.
+ * ------------------------------------------------------------------ */
+
+.chat-view {
+  display: flex;
+  flex-direction: column;
+  /* Chat owns the whole stage: flex: 1 so the row in .main-content never
+     shrinks it to its min-content width. */
+  flex: 1;
+  min-width: 0;
+  /* The frame is the top bar plus the Places strip; subtract both so the thread
+     fills exactly the viewport and the composer never falls off the bottom. */
+  height: calc(100dvh - var(--topbar) - var(--placebar-h));
+  min-height: calc(100vh - var(--topbar) - var(--placebar-h));
+  max-height: calc(100vh - var(--topbar) - var(--placebar-h));
+}
+
+/* The rail is gone from the markup (chats live in the sidebar's Sessions list), so the
+   stage is the thread alone, and grows a work column only while the browser is
+   open (has-work-panel, set by chat-view when browserOpen). */
+.chat-workspace,
+.chat-workspace.chat-workspace-no-rail {
+  height: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+  background: var(--bg);
+}
+.chat-workspace.has-work-panel {
+  grid-template-columns: minmax(0, 1fr) minmax(240px, var(--host-column));
+}
+
+.conversation-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ------------------------------------------------------------------ *
+ * Header: who you are talking to, and through what
+ * ------------------------------------------------------------------ */
+
+.chat-header {
+  flex: none;
+  min-height: var(--s-12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding: var(--s-3) clamp(var(--s-4), 3.2vw, var(--s-8));
+  border-bottom: 1px solid var(--stroke-soft);
+  background: var(--surface);
+  /* The header floats one graded step over the scrolling thread. */
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 3%, transparent);
+}
+
+.chat-header-identity,
+.chat-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+/* The zero-min track on every grid axis is what lets the title and subtitle ellipsize at
+   the true column width instead of leaking their nowrap min-content into the header row. */
+.chat-header-identity > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+/* The identity grid has an explicit zero-min track (above) and `min-width: 0` here, so the
+   nowrap title ellipsizes at the column width. At phone width (see the 480px block) the
+   identity row is the flex child that yields and the title's cap is dropped; the old fixed
+   max-width left the box a few pixels narrower than the ellipsized text and read as a clip. */
+.chat-header h1 {
+  margin: 0;
+  min-width: 0;
+  width: 0;
+  font-size: var(--text-md);
+  font-weight: var(--w-label);
+  line-height: 1.3;
+  letter-spacing: -.01em;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The conversation's name, in reading type — not a machine fact, so not mono. */
+#chat-subtitle {
+  font-size: var(--text-2xs);
+  line-height: 1.3;
+  color: var(--muted);
+  min-width: 0;
+  max-width: 44ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-header-actions .icon-button { color: var(--muted); }
+.chat-header-actions .icon-button:hover { color: var(--ink); }
+/* A surface switched on is a state, so it carries the same word-plus-mark logic as dots. */
+.chat-header-actions .icon-button.selected { color: var(--signal); }
+
+/* The model picker is a machine fact, so the select itself is mono and tabular. */
+.chat-model-select {
+  min-width: 0;
+  max-width: 180px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs);
+}
+
+/* Host state next to the model: a small green/red dot, part of the model control. */
+.chat-host-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--faint);
+  box-shadow: 0 0 0 3px transparent;
+}
+.chat-host-dot.online { background: var(--good); box-shadow: 0 0 0 3px var(--good-subtle); }
+.chat-host-dot.offline { background: var(--bad); box-shadow: 0 0 0 3px var(--bad-subtle); }
+
+/* ------------------------------------------------------------------ *
+ * The thread
+ * ------------------------------------------------------------------ */
+
+.chat-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.chat-message-list {
+  /* The avatar chip and its gutter sit inside the measure, so the prose
+     itself lands on --reading. */
+  width: min(100%, var(--thread-max));
+  margin: 0 auto;
+  padding: var(--s-6) clamp(var(--s-5), 4vw, var(--s-10)) var(--s-8);
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+}
+
+.chat-message {
+  display: grid;
+  grid-template-columns: var(--s-8) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s-3);
+  min-width: 0;
+  font-size: var(--text-md);
+  line-height: 1.6;
+}
+
+/* One avatar per side, both on the same hairline chip: a word ("You") or an initial, in
+   reading type, never a picture. The chip is a control square; a two-letter word in
+   --text-2xs is letter-spaced to stay centred, and clipped rather than overflowing. */
+.chat-message-avatar {
+  width: var(--s-8);
+  height: var(--s-8);
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-size: var(--text-2xs);
+  font-weight: var(--w-label);
+  letter-spacing: .02em;
+  line-height: 1;
+}
+.chat-message-avatar .bot-face { width: var(--s-4); height: var(--s-4); }
+/* A system line (if one ever arrives) is quieter than either side. */
+.chat-message-system .chat-message-avatar { color: var(--muted); }
+
+.chat-message-user .chat-message-avatar {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface-alt));
+  border-color: color-mix(in srgb, var(--accent) 22%, var(--stroke));
+}
+/* Your side carries a quiet hairline rail, the model's carries the accent rail:
+   one accent language, used once per row, never on both sides at once. */
+.chat-message-user .chat-message-content { border-left: 2px solid var(--stroke); padding-left: var(--s-3); }
+.chat-message-assistant .chat-message-content { border-left: 2px solid color-mix(in srgb, var(--accent) 26%, var(--stroke)); padding-left: var(--s-3); }
+.chat-message-assistant .chat-message-label { color: var(--muted); }
+.chat-message-system .chat-message-content { border-left: 2px solid color-mix(in srgb, var(--signal) 30%, var(--stroke)); padding-left: var(--s-3); }
+
+.chat-message-content {
+  min-width: 0;
+  display: grid;
+  /* One column no wider than the row. Left to size itself, it grew to the widest code line or
+     table and pushed the whole message, paragraphs included, past the edge of a phone. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
+}
+/* The row's machine facts come forward when you look at it. */
+.chat-message:hover .chat-message-meta { color: var(--muted); }
+
+.chat-message-label {
+  margin: 0;
+  font: var(--w-label) var(--text-2xs)/1.4 var(--font-mono);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+/* Times, durations and token counts: mono, tabular, quiet. */
+.chat-message-meta {
+  margin: 0;
+  font: var(--w-body) var(--text-2xs)/1.4 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+  overflow-wrap: anywhere;
+}
+
+.chat-message-note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+/* The surface's few local constants, then the state-dot language.
+   The dot is the 7px mark Home uses and has no token (listed in the T2 report's "needs from
+   primitive.css"), so it is written once, here, scoped to this surface. Glyph sizes reuse
+   spacing steps; the scroll caps and the inline panel height are geometry, not colour, type
+   or motion. Size and shape once, colour per state, and the dot always sits beside a word —
+   never colour alone. */
+.chat-view {
+  --chat-dot: 7px;
+  --chat-glyph: var(--s-4);
+  --chat-glyph-sm: var(--s-3);
+  --chat-scroll-h: 200px;
+  --chat-panel-h: 260px;
+  /* The widest the thread and composer get. They fill all available width up to
+     this cap, so they widen when the sidebar is closed and narrow when it is open. */
+  --thread-max: 1080px;
+}
+
+.chat-thinking::before,
+.composer-hint::before,
+.approval-result::before {
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: var(--chat-dot);
+  height: var(--chat-dot);
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+/* While the model is working, one state dot and a word in machine type. */
+.chat-thinking {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font: var(--w-body) var(--text-2xs)/1.4 var(--font-mono);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.chat-thinking::before {
+  background: var(--wait);
+  animation: chat-state-pulse var(--dur-slow) var(--ease) infinite;
+}
+
+/* ------------------------------------------------------------------ *
+ * Markdown: the reading measure
+ * ------------------------------------------------------------------ */
+
+.chat-message-markdown {
+  min-width: 0;
+  font-size: var(--text-md);
+  line-height: 1.65;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+/* Tables scroll sideways inside their own box; cells keep words whole so columns stay readable. */
+.chat-table-wrap {
+  max-width: 100%;
+  margin: var(--s-3) 0;
+  overflow-x: auto;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  scrollbar-width: thin;
+}
+.chat-table-wrap table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); line-height: 1.45; }
+.chat-table-wrap th,
+.chat-table-wrap td { padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--stroke-soft); text-align: left; vertical-align: top; overflow-wrap: normal; word-break: normal; }
+.chat-table-wrap th { background: var(--surface-alt); color: var(--muted); font-weight: var(--w-label); white-space: nowrap; }
+.chat-table-wrap tr:last-child td { border-bottom: 0; }
+.chat-table-wrap td { min-width: 7ch; }
+.chat-message-markdown hr { height: 1px; margin: var(--s-4) 0; border: 0; background: var(--stroke); }
+.chat-message-markdown em { font-style: italic; }
+
+.chat-message-markdown p { margin: 0 0 var(--s-3); }
+.chat-message-markdown p:last-child { margin-bottom: 0; }
+
+.chat-message-markdown h3 {
+  margin: var(--s-4) 0 var(--s-2);
+  font-size: var(--text-lg);
+  font-weight: var(--w-heading);
+  letter-spacing: -.01em;
+  line-height: 1.3;
+}
+.chat-message-markdown h3:first-child { margin-top: 0; }
+
+.chat-message-markdown a {
+  color: var(--accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.chat-message-markdown strong { font-weight: var(--w-label); }
+
+.chat-message-markdown ul,
+.chat-message-markdown ol {
+  margin: 0 0 var(--s-3);
+  padding-left: var(--s-5);
+  display: grid;
+  gap: var(--s-1);
+}
+.chat-message-markdown li { padding-left: var(--s-1); }
+.chat-message-markdown li::marker { color: var(--faint); }
+
+.chat-message-markdown blockquote {
+  margin: var(--s-3) 0;
+  padding: var(--s-1) 0 var(--s-1) var(--s-4);
+  border-left: 2px solid var(--stroke);
+  color: var(--muted);
+}
+
+/* Inline machine facts — paths, flags, identifiers — in mono on a quiet chip. */
+.chat-message-markdown code {
+  padding: 1px var(--s-1);
+  border: 1px solid var(--stroke-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  font: var(--w-support) var(--text-sm)/1.4 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------------ *
+ * Code blocks: the terminal token treatment
+ * ------------------------------------------------------------------ */
+
+.chat-code-block {
+  margin: var(--s-3) 0 0;
+  max-width: 100%;
+  overflow: auto;
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  background: var(--terminal);
+  /* A well, not a sticker: a light edge inside the terminal panel. */
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--terminal-text) 6%, transparent);
+  scrollbar-width: thin;
+}
+.chat-code-block code {
+  display: block;
+  font: var(--w-body) var(--text-sm)/1.6 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+  color: var(--terminal-text);
+  /* Inside the terminal well the inline-code chip (surface-alt wash, hairline
+     border) would paint its own light background under light text. Strip it. */
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+/* ------------------------------------------------------------------ *
+ * Approvals — the one signal moment on this surface
+ * ------------------------------------------------------------------ */
+
+.approval-card {
+  padding: var(--s-4);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+/* Pending approval = needs you. A flat signal wash on the same ground, never a card in a card,
+   lifted one step so the thing that waits reads above the thread it interrupts. */
+.approval-card[data-status="pending"] {
+  border-color: color-mix(in srgb, var(--signal) 55%, var(--stroke));
+  background: color-mix(in srgb, var(--signal) 8%, var(--surface));
+  box-shadow: var(--shadow-lift);
+}
+
+.approval-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+  font-size: var(--text-md);
+  font-weight: var(--w-support);
+  line-height: 1.45;
+  color: var(--ink);
+}
+.approval-head strong { font-weight: var(--w-label); overflow-wrap: anywhere; }
+
+.approval-icon {
+  width: var(--control-sm);
+  height: var(--control-sm);
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  color: var(--muted);
+}
+.approval-card[data-status="pending"] .approval-icon {
+  border-color: color-mix(in srgb, var(--signal) 40%, var(--stroke));
+  background: color-mix(in srgb, var(--signal) 16%, transparent);
+  color: var(--signal);
+}
+.approval-icon .icon { width: var(--chat-glyph); height: var(--chat-glyph); }
+
+/* The command detail is a machine fact: the terminal panel, scrollable. */
+.approval-detail {
+  margin: var(--s-3) 0 0;
+  max-height: var(--chat-scroll-h);
+  overflow: auto;
+  padding: var(--s-3);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  background: var(--terminal);
+  color: var(--terminal-text);
+  font: var(--w-body) var(--text-sm)/1.6 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+
+.approval-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+.approval-actions .button { min-height: var(--control); padding: 0 var(--s-4); font-size: var(--text-sm); }
+
+/* The answer you already gave: a state dot plus its own word. */
+.approval-result {
+  margin: var(--s-3) 0 0;
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--stroke-soft);
+  font: var(--w-body) var(--text-2xs)/1.4 var(--font-mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.approval-result::before { margin-right: var(--s-2); background: var(--faint); }
+.approval-card[data-status="approved"] .approval-result::before { background: var(--good); }
+.approval-card[data-status="denied"] .approval-result::before { background: var(--bad); }
+.approval-card[data-status="expired"] .approval-result::before { background: var(--wait); }
+
+/* ------------------------------------------------------------------ *
+ * Composer — the family of Home's composer
+ * ------------------------------------------------------------------ */
+
+.chat-composer-wrap {
+  flex: none;
+  padding: var(--s-3) clamp(var(--s-4), 3.2vw, var(--s-8)) var(--s-4);
+  border-top: 1px solid var(--stroke-soft);
+  background: var(--surface);
+}
+
+.chat-composer {
+  width: min(100%, var(--thread-max));
+  margin: 0 auto;
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-3) var(--s-2);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+.chat-composer:focus-within {
+  border-color: var(--accent);
+  /* Typing is the surface's one live moment: the frame steps forward. */
+  box-shadow: 0 0 0 3px var(--accent-subtle), inset 0 1px 0 color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+#chat-input {
+  width: 100%;
+  min-height: calc(var(--s-8) + var(--s-3));
+  max-height: var(--chat-scroll-h);
+  padding: 0 var(--s-1);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--text-md);
+  line-height: 1.55;
+  resize: none;
+  outline: 0;
+  scrollbar-width: thin;
+}
+#chat-input::placeholder { color: var(--faint); }
+
+.chat-composer-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+/* The hint carries the connection state as a dot next to its word. */
+.composer-hint {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--text-2xs);
+  line-height: 1.4;
+  color: var(--faint);
+}
+.composer-hint::before { background: var(--good); flex: none; }
+.composer-hint > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Stop is its own button while a bot works: a filled square in a quiet red ring, so it never
+   reads as a checkbox or as Send. */
+.chat-stop-button {
+  flex: none;
+  width: var(--control);
+  height: var(--control);
+  border: 1px solid color-mix(in srgb, var(--bad) 45%, var(--stroke));
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--bad) 10%, var(--surface));
+  color: var(--bad);
+}
+.chat-stop-button .icon { width: 12px; height: 12px; fill: currentColor; }
+.chat-stop-button:hover { background: color-mix(in srgb, var(--bad) 18%, var(--surface)); }
+
+/* Dictation listening is the one live state in the composer: signal, plus the button's
+   own aria-label. A folder that is set stays an accent fact, not an alarm. */
+#chat-mic.selected { color: var(--signal); }
+
+.chat-send-button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  width: var(--control);
+  height: var(--control);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--accent-strong);
+  color: var(--accent-on);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent-on) 22%, transparent);
+  transition: filter var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.chat-send-button .icon { width: var(--chat-glyph); height: var(--chat-glyph); }
+.chat-send-button:hover:not(:disabled) { filter: brightness(1.08); }
+.chat-send-button:active:not(:disabled) { transform: translateY(1px); }
+.chat-send-button:disabled { opacity: .55; }
+/* Stop is a different intent than send, so it reads as its own state, dot-free. */
+.chat-send-button.button-danger {
+  border-color: color-mix(in srgb, var(--bad) 50%, var(--stroke));
+  background: color-mix(in srgb, var(--bad) 14%, var(--surface));
+  color: var(--bad);
+  box-shadow: none;
+}
+
+/* ------------------------------------------------------------------ *
+ * Empty thread
+ * ------------------------------------------------------------------ */
+
+.chat-empty {
+  margin: auto;
+  max-width: var(--reading);
+  padding: var(--s-6);
+  text-align: center;
+}
+
+.chat-empty::before { display: none; }
+
+.chat-empty h2 {
+  margin: 0 0 var(--s-2);
+  font-size: var(--text-xl);
+  font-weight: var(--w-heading);
+  letter-spacing: -.02em;
+  line-height: 1.2;
+}
+
+.chat-empty p {
+  margin: 0 auto;
+  max-width: 52ch;
+  font-size: var(--text-sm);
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------------ *
+ * Browser step card, inline in the thread
+ * ------------------------------------------------------------------ */
+
+.browser-card {
+  /* As wide as the thread by default. The lower-right corner drags it bigger or smaller; the
+     picture area takes whatever height the head and step list leave. */
+  width: 100%;
+  max-width: 100%;
+  min-width: 280px;
+  min-height: 180px;
+  resize: both;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.browser-card-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border-bottom: 1px solid var(--stroke-soft);
+  background: var(--surface-alt);
+}
+.browser-card-actions { flex: none; display: flex; align-items: center; gap: var(--s-1); }
+.browser-card-actions .button { min-height: var(--s-8); padding: 0 var(--s-3); font-size: var(--text-xs); }
+
+.browser-card-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.browser-card-icon .icon { width: var(--chat-glyph); height: var(--chat-glyph); }
+
+/* Title and step share one line, so the header stays one slim row. */
+.browser-card-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  overflow: hidden;
+}
+.browser-card-text strong {
+  font-size: var(--text-sm);
+  font-weight: var(--w-label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The current step and its site are machine facts: mono, tabular, clipped. */
+.browser-card-text span {
+  font: var(--w-body) var(--text-2xs)/1.4 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.browser-card-spinner {
+  flex: none;
+  width: var(--s-4);
+  height: var(--s-4);
+  border: 2px solid var(--stroke);
+  border-top-color: var(--accent-strong);
+  border-radius: 50%;
+  animation: browser-card-spin var(--dur-slow) linear infinite;
+}
+
+/* Result state: an icon plus the step's own word in the card title. */
+.browser-card-state {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--good);
+}
+.browser-card-state .icon { width: var(--chat-glyph); height: var(--chat-glyph); }
+.browser-card-state.failed { color: var(--bad); }
+
+/* The picture keeps the page's own shape at full width, so nothing is cut from the sides; a
+ * very tall page is cut at the bottom only. A fixed box with cover used to crop both edges. */
+.browser-card-frame {
+  position: relative;
+  display: block;
+  flex: 1 1 300px;
+  width: 100%;
+  min-height: 120px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0;
+  border: 0;
+  background: var(--surface-alt);
+  cursor: zoom-in;
+}
+.browser-card-frame:disabled { cursor: default; }
+
+/* The page fills the card's width, at a readable size; a page taller than the card scrolls
+ * inside it. (Fitting the whole height in shrank tall pages to a small strip in the middle.) */
+.browser-card-picture {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.browser-card-picture.waiting { display: none; }
+
+.browser-card-live {
+  position: absolute;
+  top: var(--s-2);
+  left: var(--s-2);
+  padding: 2px var(--s-2);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--terminal) 78%, transparent);
+  color: var(--terminal-text);
+  font: var(--w-label) var(--text-2xs)/1.4 var(--font-mono);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.browser-card-skeleton {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--s-4);
+  background: linear-gradient(
+    100deg,
+    var(--surface-alt) 30%,
+    color-mix(in srgb, var(--surface) 55%, var(--surface-alt)) 50%,
+    var(--surface-alt) 70%
+  );
+  background-size: 200% 100%;
+  animation: browser-card-shimmer var(--dur-slow) var(--ease) infinite;
+  color: var(--faint);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+/* Taking control swaps the thumbnail for the live panel, which owns the card width. */
+.browser-card.controlling { width: 100%; resize: none; }
+.browser-card-control {
+  height: min(62vh, 560px);
+  display: flex;
+  border-block: 1px solid var(--stroke);
+}
+/* The live panel fills the card's width; as a plain flex item it kept its own small width. */
+.browser-card-control > .browser-panel { flex: 1; min-width: 0; min-height: 0; border: 0; border-radius: 0; box-shadow: none; }
+
+.browser-card-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  border-top: 1px solid var(--stroke-soft);
+}
+/* The step count is a machine fact; the button that reveals the steps keeps its words. */
+.browser-card-foot .button { min-height: var(--control); padding: 0 var(--s-3); font-size: var(--text-sm); }
+.browser-card-spacer { flex: 1; min-width: 0; }
+
+/* The step log is machine history: an ordered list, hairline rows, scrollable. */
+.browser-card-steps {
+  display: grid;
+  gap: var(--s-1);
+  max-height: var(--chat-scroll-h);
+  overflow: auto;
+  padding: var(--s-2);
+  border-top: 1px solid var(--stroke-soft);
+  scrollbar-width: thin;
+}
+.browser-card-steps button {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  text-align: left;
+  transition: background var(--dur-fast) var(--ease);
+}
+.browser-card-steps button:hover:not(:disabled),
+.browser-card-steps button.selected {
+  border-color: var(--stroke);
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+/* Each row is a word (what happened) plus a machine fact (which site). */
+.browser-card-steps li { min-width: 0; }
+.browser-card-steps span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.browser-card-steps small {
+  flex: none;
+  font: var(--w-body) var(--text-2xs)/1.4 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ------------------------------------------------------------------ *
+ * Inline browser panel (legacy thread markup, same family)
+ * ------------------------------------------------------------------ */
+
+.inline-browser {
+  width: min(100%, 440px);
+  height: var(--chat-panel-h);
+  margin: var(--s-2) 0 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.inline-browser.max { width: min(100%, 720px); height: min(60vh, 520px); }
+.inline-browser.min { height: auto; }
+.inline-browser.min .inline-browser-body { display: none; }
+
+.inline-browser-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3);
+  border-bottom: 1px solid var(--stroke-soft);
+  background: var(--surface-alt);
+}
+
+.inline-browser-title {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--w-label);
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.inline-browser-controls {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+
+.inline-browser-body { flex: 1; min-height: 0; }
+.inline-browser-body .browser-panel { border: 0; border-radius: 0; }
+
+/* ------------------------------------------------------------------ *
+ * Work panel: the tabbed column beside the thread
+ * ------------------------------------------------------------------ */
+
+.chat-work-panel {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--stroke);
+  background: var(--surface);
+}
+
+.work-panel-tabs {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--s-10);
+  padding: 0 var(--s-2);
+  border-bottom: 1px solid var(--stroke);
+}
+.work-panel-tabs a { color: inherit; text-decoration: none; }
+
+/* Tab names are machine labels: mono, uppercase, quiet — the active one is ink. */
+.work-tab {
+  flex: 1;
+  min-width: 0;
+  height: var(--control-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1);
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--faint);
+  font: var(--w-label) var(--text-2xs)/1 var(--font-mono);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.work-tab .icon { width: var(--chat-glyph-sm); height: var(--chat-glyph-sm); }
+.work-tab:hover:not(:disabled):not(.active) { background: var(--surface-hover); color: var(--muted); }
+.work-tab.active { background: var(--surface-hover); color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+.work-tab:disabled { opacity: .5; }
+
+.work-panel-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--s-4);
+  scrollbar-width: thin;
+}
+
+.work-panel-content h2 {
+  margin: 0 0 var(--s-2);
+  font-size: var(--text-lg);
+  font-weight: var(--w-heading);
+  letter-spacing: -.01em;
+  line-height: 1.3;
+}
+
+.work-panel-content p {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* The Browser tab is a real panel: it fills the column without its own frame. */
+.work-panel-content:has(> .browser-panel) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+.work-panel-content > .browser-panel {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.work-launch-list {
+  margin: var(--s-4) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+}
+
+.work-launch-item {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3);
+  border: 0;
+  border-bottom: 1px solid var(--stroke-soft);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  transition: background var(--dur-fast) var(--ease);
+}
+.work-launch-item:hover { background: var(--surface-hover); }
+.work-launch-item:disabled { opacity: .5; }
+.work-launch-item > .icon { width: var(--chat-glyph); height: var(--chat-glyph); flex: none; color: var(--muted); }
+
+.work-launch-item div,
+.work-launch-item > span {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: var(--s-1);
+}
+
+.work-launch-item strong {
+  font-size: var(--text-sm);
+  font-weight: var(--w-support);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.work-launch-item small {
+  font: var(--w-body) var(--text-2xs)/1.4 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ------------------------------------------------------------------ *
+ * Responsive
+ * ------------------------------------------------------------------ */
+
+/* Tablet: the work panel drops out and the thread keeps the whole stage. */
+@media (max-width: 1050px) {
+  .chat-workspace,
+  .chat-workspace.chat-workspace-no-rail,
+  .chat-workspace.has-work-panel { grid-template-columns: minmax(0, 1fr); }
+  .chat-work-panel { display: none; }
+}
+
+/* Phone: the thread owns the viewport; an opened panel returns as a bottom sheet. */
+@media (max-width: 760px) {
+  .chat-workspace,
+  .chat-workspace.chat-workspace-no-rail { grid-template-columns: minmax(0, 1fr); }
+  .chat-header {
+    min-height: var(--s-10);
+    gap: var(--s-2);
+    padding: var(--s-2) var(--s-4);
+  }
+  .chat-header-identity { gap: var(--s-2); }
+  #chat-subtitle { max-width: 22ch; }
+  .chat-model-select { max-width: 120px; }
+  .chat-message-list { padding: var(--s-4) var(--s-4) var(--s-6); gap: var(--s-5); }
+  .chat-message { grid-template-columns: var(--s-6) minmax(0, 1fr); gap: var(--s-2); }
+  .chat-message-avatar { width: var(--s-6); height: var(--s-6); }
+  .chat-composer-wrap { padding: var(--s-3) var(--s-4) var(--s-4); }
+  /* One row: the hint gives way (it cuts with an ellipsis), the buttons never drop a line. */
+  .chat-composer-tools { flex-wrap: nowrap; }
+  .composer-hint { flex: 1 1 0; }
+  .browser-card,
+  .browser-card.controlling,
+  .inline-browser,
+  .inline-browser.max { width: 100%; }
+  .browser-card-control { height: min(48vh, 420px); }
+  /* Phone: the header wraps the buttons under the title instead of squeezing it to nothing. */
+  .browser-card-head { flex-wrap: wrap; row-gap: var(--s-1); }
+  .browser-card-text { flex: 1 1 0; }
+  .browser-card-actions { order: 3; flex: 1 1 100%; justify-content: flex-end; }
+  .browser-card-frame { max-height: 52vh; }
+  .chat-empty { padding: var(--s-5) var(--s-3); }
+}
+
+
+
+/* Narrow phone: the identity column yields (the actions row is fixed), so no fixed cap on
+   the title — the ellipsis fires at the true column width and the header never clips. */
+@media (max-width: 480px) {
+  .chat-header-identity { flex: 1; min-width: 0; }
+  .chat-header-actions { flex: none; }
+  .chat-header h1 { max-width: none; }
+  .chat-model-select { max-width: 100px; }
+  .chat-composer-tools kbd { display: none; }
+}
+
+@keyframes chat-state-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-thinking::before,
+  .browser-card-spinner,
+  .browser-card-skeleton { animation: none; }
+}
+
+/* The empty thread is a branded starting point, not a blank chat canvas. */
+.chat-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-3);
+  max-width: var(--reading);
+  padding: var(--s-8) var(--s-6);
+}
+
+.chat-empty-mark {
+  display: grid;
+  place-items: center;
+  width: var(--s-12);
+  height: var(--s-12);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--stroke));
+  border-radius: var(--radius-lg);
+  background: var(--accent-subtle);
+  color: var(--accent);
+}
+
+.chat-empty-mark .icon { width: var(--s-6); height: var(--s-6); }
+
+.chat-empty-eyebrow {
+  color: var(--faint);
+  font: var(--w-label) var(--text-2xs)/1 var(--font-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.chat-empty h2 {
+  max-width: 24ch;
+  font-size: var(--text-2xl);
+  line-height: 1.15;
+}
+
+.chat-empty p { font-size: var(--text-md); }
+
+.chat-empty-capabilities {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+
+.chat-empty-capabilities span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--control);
+  padding: 0 var(--s-3);
+  border: 1px solid var(--stroke-soft);
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: var(--w-support);
+}
+
+.chat-empty-capabilities .icon { width: var(--s-3); height: var(--s-3); color: var(--accent); }
+
+@media (max-width: 480px) {
+  .chat-empty { padding: var(--s-6) var(--s-3); }
+  .chat-empty h2 { font-size: var(--text-xl); }
+}
+
+/* A slash command's answer: information in the composer's own voice, not an error. */
+.composer-info {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  margin: 0 0 var(--s-2);
+  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.composer-info span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.composer-info .icon-button { flex: none; width: 28px; height: 28px; }

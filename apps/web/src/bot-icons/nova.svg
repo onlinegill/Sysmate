@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128" role="img" aria-label="Nova AI agent bot icon">
+<title>Nova AI agent bot icon</title>
+<style>
+.line { fill: none; stroke: var(--bot-primary, #695CFA); stroke-width: 2.7; stroke-linecap: round; stroke-linejoin: round; }
+.line-thin { fill: none; stroke: var(--bot-primary, #695CFA); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.soft-line { fill: var(--bot-soft, #EFEDFF); stroke: var(--bot-primary, #695CFA); stroke-width: 2.7; stroke-linecap: round; stroke-linejoin: round; }
+.accent { fill: var(--bot-accent, #31CFC0); }
+.accent-line { fill: none; stroke: var(--bot-accent, #31CFC0); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.white {fill:#ffffff;}
+.orbit-line {fill:none;stroke:var(--bot-primary, #695CFA);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:.72;}
+</style>
+<!-- Radiant antenna and open, approachable silhouette -->
+<path d="M32 16V9" class="line"/><circle cx="32" cy="7" r="3.2" class="accent"/>
+<path d="M19 22L14 18M45 22L50 18" class="line"/>
+<rect x="11" y="28" width="7" height="12" rx="3.5" class="soft-line"/>
+<rect x="46" y="28" width="7" height="12" rx="3.5" class="soft-line"/>
+<rect x="17" y="17" width="30" height="29" rx="12" class="soft-line"/>
+<path d="M26 22H38" class="line-thin"/>
+<rect x="22" y="27" width="8" height="9" rx="4" class="accent"/>
+<rect x="34" y="27" width="8" height="9" rx="4" class="accent"/>
+<circle cx="25.5" cy="29.8" r="1.4" class="white"/><circle cx="37.5" cy="29.8" r="1.4" class="white"/>
+<path d="M28 40Q32 43 36 40" class="line-thin"/>
+<path d="M17 56V54C17 49 22 46 27 46H37C42 46 47 49 47 54V56" class="line"/>
+<path d="M27 51H37" class="accent-line"/>
+<path d="M51 9V14M48.5 11.5H53.5" class="accent-line"/>
+</svg>

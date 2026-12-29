@@ -1,0 +1,41 @@
+{
+  "id": "custom-api",
+  "name": "Custom API",
+  "description": "Generic read-only REST API connector with HTTPS enforcement, no-redirect credential protection, and optional path allowlist.",
+  "mcpServers": [
+    {
+      "name": "Custom API",
+      "transport": "stdio",
+      "command": "node",
+      "args": [
+        "${dir}/server.mjs"
+      ]
+    }
+  ],
+  "readOnlyTools": [
+    "custom_api_status",
+    "custom_api_get"
+  ],
+  "keys": [
+    {
+      "name": "CUSTOM_API_BASE_URL",
+      "label": "API Base URL",
+      "hint": "HTTPS base URL, e.g. https://api.example.com/v1"
+    },
+    {
+      "name": "CUSTOM_API_AUTH_HEADER",
+      "label": "Auth Header Name (Optional)",
+      "hint": "Defaults to Authorization."
+    },
+    {
+      "name": "CUSTOM_API_AUTH_VALUE",
+      "label": "Auth Header Value (Optional)",
+      "hint": "Full header value, e.g. Bearer <token> or raw API key."
+    },
+    {
+      "name": "CUSTOM_API_ALLOWED_PREFIXES",
+      "label": "Allowed Path Prefixes (Optional)",
+      "hint": "Comma-separated path prefixes, e.g. /devices,/assets. Empty allows any relative GET path."
+    }
+  ]
+}

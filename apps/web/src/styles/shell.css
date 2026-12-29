@@ -1,0 +1,579 @@
+/*
+ * The shell: navigation column, top bar, page frame and the sign-in screen.
+ *
+ * The sidebar is the quiet column. Paper ground, one hairline to the work area,
+ * dense rows the eye can scan top to bottom. A monospace carries the machine
+ * facts that live here — the session count, the shortcut keys — and nothing else.
+ * The active place is the only accented thing in the column, and it is the accent
+ * wash, not a painted border. The sign-in screen is the same product: a paper
+ * sheet, a hairline, one accent moment in the mark, and it works at 390px.
+ *
+ * Tokens only — no literal colours, radii, sizes or durations in this file.
+ */
+
+/* ------------------------------------------------------------------ *
+ * Frame
+ * ------------------------------------------------------------------ */
+
+.app-shell { display: flex; min-height: 100vh; }
+
+.main-container { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+
+.main-content {
+  flex: 1; min-width: 0; width: 100%;
+  max-width: 1240px; margin: 0 auto;
+  padding: var(--s-6) var(--s-8) var(--s-12);
+}
+
+/* The Browser page uses every pixel under the top bar. The section is a flex
+ * item, so it needs min-width: 0 or the toolbar's intrinsic width props the
+ * whole page past the viewport on a phone. */
+.main-content:has(> #browser-view) { max-width: none; margin: 0; padding: 0; min-height: 0; display: flex; }
+.main-content:has(> #browser-view) > .view { flex: 1; min-width: 0; }
+/* Chat likewise owns its stage (its own rule sets flex; this covers the frame). */
+.main-content:has(> .chat-view) > .view { flex: 1; min-width: 0; }
+
+/* ------------------------------------------------------------------ *
+ * Sidebar: the navigation column
+ * ------------------------------------------------------------------ */
+
+.sidebar {
+  width: var(--sidebar); flex: none;
+  position: sticky; top: 0; height: 100dvh; z-index: 20;
+  display: flex; flex-direction: column;
+  padding: var(--s-4) var(--s-2) var(--s-3);
+  background: var(--side);
+  border-right: 1px solid var(--stroke);
+  /* A hairline of light inside the column's own edge: the ground reads as material, not a fill. */
+  box-shadow: inset 1px 0 0 color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+.sidebar-head { display: flex; align-items: center; justify-content: space-between; min-height: var(--control); padding: 0 var(--s-2); }
+.sidebar-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); padding: 0 var(--s-2) var(--s-2); }
+.sidebar-action {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-1);
+  height: var(--control); padding: 0 var(--s-2);
+  border: 1px solid var(--stroke); border-radius: var(--radius);
+  background: var(--surface); color: var(--muted);
+  font-size: var(--text-xs); font-weight: var(--w-support);
+  text-decoration: none; transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.sidebar-action .icon { width: 14px; height: 14px; color: var(--accent); }
+.sidebar-action:hover { color: var(--ink); border-color: var(--accent); background: var(--accent-subtle); }
+.sidebar-action:active { transform: translateY(1px); }
+
+.brand { display: inline-flex; align-items: center; gap: var(--s-2); font-weight: var(--w-heading); letter-spacing: -.02em; }
+.brand-mark {
+  width: 26px; height: 26px; flex: none;
+  display: grid; place-items: center;
+  border-radius: var(--radius);
+  background: var(--accent); color: var(--accent-on);
+  /* The mark carries a light top edge: a small solid object, not a flat chip. */
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent-on) 25%, transparent);
+}
+.brand-mark .icon, .sidebar .brand-mark .icon { width: 62%; height: 62%; }
+.brand-name { font-size: var(--text-lg); line-height: 1.2; }
+.brand-period { color: var(--accent); }
+
+/* Home / Chat: a two-slot segmented control on the column's own ground. */
+.surface-switch {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-1);
+  margin: var(--s-3) 0 var(--s-2);
+  padding: var(--s-1);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+}
+.surface-switch-tab {
+  display: flex; align-items: center; justify-content: center; gap: var(--s-2);
+  min-width: 0; height: var(--control-sm);
+  padding: 0 var(--s-2);
+  border: 0; border-radius: var(--radius-sm);
+  background: transparent; color: var(--muted);
+  font-size: var(--text-xs); font-weight: var(--w-label);
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.surface-switch-tab .icon { width: 14px; height: 14px; }
+.surface-switch-tab:hover:not(.active):not([aria-current="page"]) { background: var(--surface-hover); color: var(--ink); }
+.surface-switch-tab.active,
+.surface-switch-tab[aria-current="page"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-lift); }
+
+/* Profiles: one slot per person, each tinted with its own accent. */
+.profile-switch {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  gap: var(--s-1);
+  margin: 0 0 var(--s-3);
+  padding: var(--s-1);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+}
+.profile-switch-tab {
+  display: flex; align-items: center; justify-content: center; gap: var(--s-2);
+  min-width: 0; height: var(--control-sm);
+  padding: 0 var(--s-2);
+  border: 0; border-radius: var(--radius-sm);
+  background: transparent; color: var(--muted);
+  font: var(--w-label) var(--text-xs)/1 var(--font-ui);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.profile-switch-tab .icon { width: 14px; height: 14px; }
+.profile-switch-tab:hover:not(.active) { color: var(--ink); }
+.profile-switch-tab.active {
+  color: var(--profile-accent, var(--ink));
+  background: color-mix(in srgb, var(--profile-accent, var(--accent)) 14%, transparent);
+}
+
+/* Session search. */
+.sidebar-search-wrap {
+  display: flex; align-items: center; gap: var(--s-2);
+  height: var(--control-sm);
+  margin: 0 0 var(--s-4);
+  padding: 0 var(--s-2);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.sidebar-search-wrap:focus-within { border-color: var(--accent); }
+.sidebar-search-label { display: flex; align-items: center; color: var(--faint); }
+.sidebar-search-label .icon { width: 14px; height: 14px; }
+.sidebar-search {
+  flex: 1; min-width: 0; height: 100%;
+  border: 0; background: transparent; color: var(--ink);
+  font-size: var(--text-sm);
+}
+.sidebar-search:focus { outline: 0; }
+.sidebar-search::placeholder { color: var(--faint); }
+.sidebar-search::-webkit-search-cancel-button { cursor: pointer; }
+/* The shortcut is a machine fact: mono, tabular. */
+.sidebar-search-wrap kbd {
+  flex: none;
+  font: var(--w-support) var(--text-2xs)/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+  border: 1px solid var(--stroke-soft);
+  border-radius: var(--radius-sm);
+  padding: 2px var(--s-1);
+}
+
+/* Places. One mono label — the only group label in the column.
+ * The active place carries a 2px inset bar as well as the wash, so the eye
+ * finds "where am I" without hunting for a tint. */
+.main-nav { display: grid; gap: 1px; }
+.nav-title {
+  margin: 0 0 var(--s-1);
+  padding: 0 var(--s-2);
+  font: var(--w-label) var(--text-2xs)/1 var(--font-mono);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.nav-item {
+  display: flex; align-items: center; gap: var(--s-2);
+  width: 100%; min-width: 0; min-height: var(--control-sm);
+  padding: 0 var(--s-2);
+  border: 0; border-radius: var(--radius);
+  background: transparent; color: var(--muted); text-align: left;
+  font-size: var(--text-sm); font-weight: var(--w-body);
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.nav-item .icon { width: 15px; height: 15px; }
+.nav-item:hover:not(.nav-disabled) { background: var(--surface-hover); color: var(--ink); }
+.nav-item:active:not(.nav-disabled) { transform: translateY(1px); }
+.nav-item.active { background: var(--accent-subtle); color: var(--accent-strong); font-weight: var(--w-label); box-shadow: inset 2px 0 0 var(--accent-strong); }
+.nav-item.nav-disabled { opacity: .5; cursor: default; }
+.nav-item.nav-disabled:hover { background: transparent; }
+.nav-item:disabled { opacity: .5; cursor: default; background: transparent; }
+
+/* Entity groups: Teams, Bots, Sessions, separated by whitespace only.
+ * min-width: 0 keeps the list's auto track shrinkable, so long titles ellipsize
+ * in .sidebar-session-name instead of stretching the sidebar. min-height: 0 on
+ * the groups and lists is load-bearing: the scroller is a flex column, and
+ * without it a long session list grows its groups past the box and paints over
+ * .sidebar-bottom instead of scrolling.
+ */
+.sidebar-sessions {
+  flex: 1; min-height: 0; min-width: 0;
+  margin-top: var(--s-5);
+  display: flex; flex-direction: column;
+  overflow-y: auto;
+}
+.section-heading {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-2);
+  min-height: var(--control-sm);
+  padding: 0 var(--s-1) 0 var(--s-2);
+}
+.section-heading.sidebar-group-heading { margin-top: var(--s-4); }
+.sidebar-group-heading + .sidebar-entity-list + .sidebar-group-heading { margin-top: var(--s-4); }
+.sidebar-heading-link {
+  min-width: 0; border: 0; background: transparent; padding: 0; text-align: left;
+  font: var(--w-label) var(--text-2xs)/1 var(--font-mono);
+  letter-spacing: .07em; text-transform: uppercase;
+  color: var(--faint);
+}
+.sidebar-heading-link:hover { color: var(--ink); }
+.sidebar-group-heading .ghost-icon { width: var(--control-sm); height: var(--control-sm); border-radius: var(--radius-sm); }
+.sidebar-group-heading .ghost-icon .icon { width: 13px; height: 13px; }
+/* A count is a machine fact. */
+.session-inline-count {
+  margin-left: var(--s-2);
+  font: var(--w-label) var(--text-2xs)/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0; text-transform: none;
+  color: var(--muted);
+}
+.sidebar-entity-list,
+.sidebar-session-list {
+  min-width: 0; min-height: 0; flex: none;
+  /* The scroller's own content paint is clipped, so an ellipsising row whose
+     text paints a hair past its box (a Chromium pass with flex-basis 0) never
+     bleeds into the next group. */
+  overflow: clip;
+  margin-top: var(--s-1); display: grid; gap: 1px;
+}
+.sidebar-sessions > .section-heading { flex: none; }
+.sidebar-placeholder { margin: 0; padding: var(--s-1) var(--s-2); font-size: var(--text-xs); color: var(--faint); }
+
+/* Dense, scannable rows. The row is flat; a hairline of air does the separating. */
+.sidebar-session,
+.bot-row,
+.chat-row {
+  display: flex; align-items: center; gap: var(--s-2);
+  width: 100%; min-width: 0; min-height: var(--control-sm);
+  padding: 0 var(--s-2);
+  border: 0; border-radius: var(--radius);
+  background: transparent; color: var(--muted); text-align: left;
+  font-size: var(--text-sm);
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.sidebar-session:hover,
+.sidebar-session.selected,
+.bot-row:hover, .bot-row.selected,
+.chat-row:hover, .chat-row.selected { background: var(--surface-hover); color: var(--ink); }
+.sidebar-session .icon { width: 14px; height: 14px; color: var(--faint); }
+.sidebar-session:hover .icon, .sidebar-session.selected .icon { color: var(--muted); }
+/* The selected row owns a quiet inset accent bar: which one is open, at a glance. */
+.sidebar-session.selected,
+.bot-row.selected,
+.chat-row.selected { box-shadow: inset 2px 0 0 var(--accent); }
+.sidebar-session-main {
+  display: flex; align-items: center; gap: var(--s-2);
+  flex: 1; min-width: 0; height: 100%; color: inherit; text-decoration: none;
+}
+/* Never clips: the name takes what is left and ellipsises. flex-basis 0 keeps
+ * the shrink deterministic; max-width: 100% contains the paint even if an
+ * ancestor's track is fed by intrinsic sizes. */
+.sidebar-session-name { position: relative; flex: 1; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A message match: the words themselves, one quiet line under the title. */
+.sidebar-session.hit { flex-direction: column; align-items: stretch; gap: 0; padding-top: var(--s-1); padding-bottom: var(--s-1); }
+.sidebar-session.hit .sidebar-session-main { flex: none; }
+.sidebar-session-snippet {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sidebar-session.bot-row, .sidebar-session.chat-row { padding: 0 var(--s-2) 0 var(--s-2); }
+.bot-row .icon-button, .chat-row .icon-button { width: 24px; height: 24px; opacity: 0; transition: opacity var(--dur-fast) var(--ease); }
+.bot-row .icon-button .icon, .chat-row .icon-button .icon { width: 13px; height: 13px; }
+.bot-row:hover .icon-button, .bot-row .icon-button:focus-visible,
+.chat-row:hover .icon-button, .chat-row .icon-button:focus-visible { opacity: 1; }
+/* Status dots, 7px, always paired with a word or a title. */
+.session-running { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--good); }
+.session-mini-led { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--faint); }
+
+/* Foot: appearance, settings, sign out. */
+.sidebar-bottom {
+  flex: none; margin-top: var(--s-3);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--stroke-soft);
+}
+.sidebar-bottom-actions { display: flex; align-items: center; gap: var(--s-1); }
+.sidebar-bottom-actions .icon-text-button { flex: 0 1 auto; min-width: 0; padding: 0 var(--s-2); white-space: nowrap; }
+#settings-link { flex: none; }
+.icon-text-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+  min-height: var(--control-sm); min-width: 0;
+  padding: 0 var(--s-2);
+  border: 0; border-radius: var(--radius);
+  background: transparent; color: var(--muted);
+  font-size: var(--text-xs); font-weight: var(--w-body);
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.icon-text-button .icon { width: 14px; height: 14px; }
+.icon-text-button:hover { background: var(--surface-hover); color: var(--ink); }
+
+.appearance-menu-wrap { position: relative; }
+
+/* ------------------------------------------------------------------ *
+ * Top bar
+ * ------------------------------------------------------------------ */
+
+.topbar {
+  flex: none; min-height: 52px;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
+  padding: 0 var(--s-5);
+  background: var(--bg);
+  border-bottom: 1px solid var(--stroke);
+  /* Reads as a bar laid over the page: one graded step below the hairline. */
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.topbar-left, .topbar-right { display: flex; align-items: center; flex-wrap: nowrap; gap: var(--s-2); min-width: 0; }
+.breadcrumb-root, .breadcrumb-current { font-size: var(--text-sm); font-weight: var(--w-body); }
+.breadcrumb-root { color: var(--muted); }
+.breadcrumb-current { color: var(--ink); font-weight: var(--w-label); }
+.breadcrumb-chevron { width: 14px; height: 14px; color: var(--faint); flex: none; }
+
+/* Host state: a dot and the word that explains it, sized as the nav cards. */
+.status-badge {
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  height: 25px; padding: 0 8px;
+  border: 1px solid var(--stroke); border-radius: var(--radius-sm);
+  flex: none; color: var(--muted);
+  background: var(--surface);
+  font-size: var(--text-2xs); font-weight: var(--w-support);
+  transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.status-badge i { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--faint); }
+.status-badge:hover { border-color: var(--faint); color: var(--ink); }
+/* A live link: the status is watched, so the bar's one dot gets a quiet halo ring. */
+.status-badge.online i { background: var(--good); box-shadow: 0 0 0 3px var(--good-subtle); }
+.status-badge.offline i { background: var(--bad); }
+.topbar-refresh { flex: none; width: 25px; height: 25px; }
+.topbar-refresh .icon { width: 14px; height: 14px; }
+
+/* ------------------------------------------------------------------ *
+ * Floating layers: context menu and theme menu. The only shadows in here.
+ * ------------------------------------------------------------------ */
+
+.ctx-menu {
+  position: fixed; z-index: 100;
+  min-width: 176px;
+  display: grid; gap: 1px;
+  padding: var(--s-1);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  /* Floating layer: the inner top highlight is what separates it from the page. */
+  box-shadow: var(--shadow-pop), inset 0 1px 0 color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.ctx-menu a {
+  display: flex; align-items: center; gap: var(--s-2);
+  padding: var(--s-2);
+  border-radius: var(--radius-sm);
+  color: var(--ink); font-size: var(--text-sm); text-decoration: none;
+  transition: background var(--dur-fast) var(--ease);
+}
+.ctx-menu a:hover { background: var(--surface-hover); }
+.ctx-menu a .icon { width: 14px; height: 14px; color: var(--faint); }
+
+.appearance-menu {
+  position: absolute; left: 0; bottom: calc(100% + var(--s-2));
+  z-index: 40;
+  width: 188px;
+  display: grid; gap: 1px;
+  padding: var(--s-1);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop), inset 0 1px 0 color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.appearance-option {
+  display: flex; align-items: center; gap: var(--s-2);
+  border: 0; border-radius: var(--radius-sm);
+  padding: var(--s-2);
+  background: transparent; color: var(--muted);
+  font-size: var(--text-sm); font-weight: var(--w-body); text-align: left;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.appearance-option:hover { background: var(--surface-hover); color: var(--ink); }
+.appearance-option[aria-checked="true"] { color: var(--ink); background: var(--accent-subtle); }
+.appearance-option .icon { width: 13px; height: 13px; margin-left: auto; color: var(--accent-strong); }
+.appearance-swatch { width: 14px; height: 14px; flex: none; border-radius: 50%; border: 1px solid var(--stroke); }
+
+/* ------------------------------------------------------------------ *
+ * Sign-in: the product's own paper, not a landing page.
+ * ------------------------------------------------------------------ */
+
+.login-screen {
+  min-height: 100dvh;
+  display: grid; align-content: center; justify-items: center;
+  padding: var(--s-8) var(--s-6) clamp(var(--s-8), 14dvh, var(--s-12));
+  background: var(--bg);
+}
+/* The old blurred blobs are gone; the sheet carries its own light. */
+.login-glow,
+[data-palette] .login-glow { display: none; }
+.login-card {
+  width: min(100%, 404px);
+  display: grid; gap: var(--s-5);
+  padding: var(--s-6) var(--s-6) var(--s-5);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  background: var(--surface);
+  /* The sheet sits above its ground: one real elevation, one inner light edge. */
+  box-shadow: var(--shadow-pop), inset 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.login-brand { gap: var(--s-2); }
+.login-brand .brand-name { font-size: var(--text-xl); font-weight: var(--w-heading); letter-spacing: -.02em; }
+/* The symbol was a second badge above the badge; the mark is enough. */
+.login-symbol { display: none; }
+.icon-lg { width: var(--s-5); height: var(--s-5); }
+
+.login-card h1,
+.login-panel h1 {
+  margin: 0;
+  font-size: var(--text-xl); font-weight: var(--w-heading);
+  letter-spacing: -.02em; line-height: 1.2;
+}
+.login-card form,
+.login-panel form { display: grid; gap: var(--s-2); }
+.login-card form > * + * { margin-top: 0; }
+.login-card .field-label { display: block; margin: 0; }
+.login-card .field-label + * { margin-top: var(--s-1); }
+.login-description { margin: 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.6; }
+/* The shared dialog field is a form control, not a login hero: token geometry. */
+.login-card input,
+.login-panel input {
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  padding: 0 var(--s-3);
+  height: var(--control);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-size: var(--text-sm);
+}
+.login-card input:hover,
+.login-panel input:hover { border-color: color-mix(in srgb, var(--faint) 60%, var(--stroke)); }
+.login-card input:focus,
+.login-panel input:focus {
+  outline: 0;
+  border-color: var(--accent);
+  /* Focus is felt before it is seen: the field lifts into a tinted well. */
+  box-shadow: 0 0 0 3px var(--accent-subtle), inset 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.login-card input::placeholder,
+.login-panel input::placeholder { color: var(--faint); }
+/* A credential field is a machine fact: mono while typing. */
+.login-card input[type="password"] { font-family: var(--font-mono); }
+
+/* The bootstrap note is a thing that waits: a hairline inline notice, not a second card
+   inside the sheet. The accent stays reserved for the submit — the sheet's one moment. */
+.login-bootstrap {
+  display: grid; gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--stroke-soft);
+  border-radius: 9px;
+  background: var(--accent-subtle, var(--stroke-soft));
+}
+/* The first step of a new install. */
+.connect-ai {
+  display: flex; align-items: center; gap: var(--s-3);
+  width: 100%; max-width: 620px; box-sizing: border-box;
+  margin: var(--s-3) 0; padding: var(--s-3);
+  border: 1px solid var(--accent); border-radius: 12px;
+  text-align: left;
+}
+.home-view .connect-ai { max-width: none; }
+.connect-ai-icon { display: grid; place-items: center; color: var(--accent); }
+.connect-ai-copy { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.connect-ai-copy small { color: var(--muted); }
+.connect-ai .button { flex: none; }
+@media (max-width: 560px) { .connect-ai { flex-wrap: wrap; } .connect-ai .button { width: 100%; } }
+.login-bootstrap .field-help { margin: 0; color: var(--muted); }
+/* A credential is a machine fact. */
+.login-card .field-error,
+.login-panel .field-error { margin: 0; }
+.login-submit { width: 100%; justify-content: space-between; }
+.login-foot {
+  display: flex; align-items: center; justify-content: center; gap: var(--s-2);
+  margin: 0;
+  color: var(--faint); font-size: var(--text-xs);
+}
+.login-foot .icon { width: 13px; height: 13px; }
+
+[data-palette] .brand-mark { background: var(--accent); color: var(--accent-on); box-shadow: none; }
+
+/* ------------------------------------------------------------------ *
+ * Responsive
+ * ------------------------------------------------------------------ */
+
+@media (max-width: 1240px) {
+  .main-content { padding: var(--s-5) var(--s-6) var(--s-10); }
+}
+
+@media (max-width: 760px) {
+  .main-content { padding: var(--s-5) var(--s-4) var(--s-8); }
+  .topbar { padding: 0 var(--s-4); }
+  .sidebar {
+    position: fixed; left: 0; top: 0;
+    width: min(295px, 86vw); height: 100dvh;
+    transform: translateX(-102%);
+    transition: transform var(--dur) var(--ease);
+    box-shadow: var(--shadow-pop);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .login-screen { padding: var(--s-5) var(--s-4); align-content: center; }
+  .login-card { width: 100%; }
+}
+
+/* Phone: keep the chrome short so nothing has to clip. */
+@media (max-width: 480px) {
+  .topbar { min-height: var(--control); padding: 0 var(--s-3); gap: var(--s-1); }
+  .topbar-left, .topbar-right { gap: var(--s-1); }
+  .status-badge { display: none; }
+  .breadcrumb-root, .breadcrumb-chevron { display: none; }
+  .topbar-refresh { display: none; }
+  /* Two "New …" buttons cannot both keep their words at 390px; the primary one does. */
+  #new-bot-button-top > span { display: none; }
+  .main-content { padding: var(--s-4) var(--s-3) var(--s-8); }
+  .sidebar { width: min(320px, 88vw); }
+  .login-screen { padding: var(--s-4) var(--s-3); }
+  .login-card { padding: var(--s-5) var(--s-4) var(--s-4); gap: var(--s-4); }
+  .login-card h1, .login-panel h1 { font-size: var(--text-lg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .surface-switch-tab,
+  .profile-switch-tab,
+  .nav-item,
+  .sidebar-session,
+  .bot-row,
+  .chat-row,
+  .icon-text-button { transition: none; }
+  /* Pressed states carry a transform; without motion they must not jump. */
+  .sidebar-action:active,
+  .nav-item:active:not(.nav-disabled) { transform: none; }
+}
+
+/* First sign-in: the two spaces, and where their tools are. */
+.welcome-backdrop {
+  position: fixed; inset: 0; z-index: 90;
+  display: grid; place-items: center; overflow-y: auto; padding: var(--s-4);
+  background: rgb(0 0 0 / .45);
+}
+.welcome {
+  width: min(720px, 100%); box-sizing: border-box; padding: var(--s-5);
+  border: 1px solid var(--stroke-soft); border-radius: 16px;
+  background: var(--surface); color: var(--ink); box-shadow: var(--shadow-pop);
+}
+.welcome h1 { margin: 0 0 var(--s-1); font-size: var(--text-xl); outline: none; }
+.welcome p { margin: 0; color: var(--muted); }
+.welcome-spaces { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); margin: var(--s-4) 0; }
+.welcome-space {
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-2); padding: var(--s-4);
+  border: 1px solid var(--stroke-soft); border-radius: 12px;
+}
+.welcome-space strong { display: flex; align-items: center; gap: var(--s-2); font-size: var(--text-md); }
+.welcome-space strong .icon { color: var(--accent); }
+.welcome-space ul { display: grid; gap: 6px; margin: 0 0 var(--s-2); padding: 0; list-style: none; flex: 1; font-size: var(--text-sm); }
+.welcome-space li { display: flex; align-items: flex-start; gap: 6px; }
+.welcome-space li .icon { flex: none; width: 14px; height: 14px; margin-top: 3px; color: var(--accent); }
+.welcome-note { font-size: var(--text-sm); }
+.welcome-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-4); }
+.space-picks { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-top: 6px; }
+@media (max-width: 600px) { .welcome { padding: var(--s-4); } .welcome-spaces { grid-template-columns: 1fr; } .welcome-actions .button { width: 100%; } }
